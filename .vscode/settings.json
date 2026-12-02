@@ -1,0 +1,9 @@
+{
+  // El editor del catálogo escribe en public/ mientras editas (imágenes y
+  // catalog-data.js): que Live Server no recargue la página cada vez.
+  // Con "**/" funciona también si en VS Code abres una carpeta superior.
+  "liveServer.settings.ignoreFiles": [
+    ".vscode/**",
+    "**/public/**"
+  ]
+}
