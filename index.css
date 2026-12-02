@@ -2225,8 +2225,9 @@ body.is-dragging .page-swap {
 /* Shopping-cart badge: visible while the pointer is elsewhere (always, on touch screens). */
 .hotspot__cart {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%; /* centred in the zone; the pulse uses `scale`, so both combine */
   display: grid;
   place-items: center;
   width: 30px;
