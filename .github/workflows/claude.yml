@@ -6,7 +6,8 @@ on:
   pull_request_review_comment:
     types: [created]
   issues:
-    types: [opened, assigned]
+    # "opened" is handled by issue-quality.yml, which improves the issue first.
+    types: [assigned]
   pull_request_review:
     types: [submitted]
 
