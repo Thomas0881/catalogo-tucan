@@ -9,6 +9,14 @@ Catálogo/revista web estático ("Separata Economía") con editor integrado en e
 ## Git
 
 - Nunca añadir atribución a Claude: nada de `Co-Authored-By: Claude ...` en commits ni «Generated with Claude Code» en PRs, issues o comentarios.
+- `.claude/settings.json` desactiva la atribución automática de Claude Code. El repo usa el autor `Thomas0881` (email noreply de GitHub) en su config local.
+
+## CI (GitHub Actions)
+
+Ambos usan `anthropics/claude-code-action@v1` con el secret `CLAUDE_CODE_OAUTH_TOKEN`.
+
+- `.github/workflows/issue-quality.yml`: al abrir un issue, job `mejorar` lo revisa, reestructura y etiqueta (`calidad-revisada`), o pide datos (`necesita-info`). Solo lee código y edita el issue. Después, job `resolver` hace que Claude lo resuelva, solo si menciona `@claude` y no tiene `necesita-info`.
+- `.github/workflows/claude.yml`: responde a `@claude` en comentarios y revisiones, y a issues asignados. No escucha `opened` para no adelantarse a `issue-quality.yml`.
 
 ## Ejecutar
 
