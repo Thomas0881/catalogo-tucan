@@ -15,8 +15,67 @@ Catálogo/revista web estático ("Separata Economía") con editor integrado en e
 
 Ambos usan `anthropics/claude-code-action@v1` con el secret `CLAUDE_CODE_OAUTH_TOKEN`.
 
-- `.github/workflows/issue-quality.yml`: al abrir un issue, job `mejorar` lo revisa, reestructura y etiqueta (`calidad-revisada`), o pide datos (`necesita-info`). Solo lee código y edita el issue. Después, job `resolver` hace que Claude lo resuelva, solo si menciona `@claude` y no tiene `necesita-info`.
+- `.github/workflows/issue-quality.yml`: al abrir un issue, job `mejorar` lo revisa, reestructura y etiqueta (`calidad-revisada`), o pide datos (`necesita-info`). Solo lee código y edita el issue. Salta los issues con la etiqueta `hot` o de autor bot (los crea HOT). Después, job `resolver` hace que Claude lo resuelva, solo si menciona `@claude` y no tiene `necesita-info`.
 - `.github/workflows/claude.yml`: responde a `@claude` en comentarios y revisiones, y a issues asignados. No escucha `opened` para no adelantarse a `issue-quality.yml`.
+
+## HOT (Hub de Operaciones Técnicas)
+
+HOT es la única fuente de verdad de las tareas: el trabajo vive en solicitudes `REQ-XXXXXX`. Nada de TODO ni planes de estado en archivos locales.
+
+**Regla:** el orquestador NUNCA llama herramientas `mcp__hot-platform__*` directamente. SIEMPRE delega en el agente `project-manager`.
+
+| Pieza | Dónde |
+| --- | --- |
+| MCP `hot-platform` | Registrado a nivel usuario (`~/.claude.json`). NUNCA en `.mcp.json` ni en archivos versionados; la clave no se copia ni se muestra |
+| Agente `project-manager` | `.claude/agents/project-manager.md` (vive en el repo, versionado) |
+| Skill `hot-mcp-workflows` | `.claude/skills/hot-mcp-workflows/` (v1.5.0, copiada de nebula-client) |
+| Memoria del agente | `.claude/agent-memory/project-manager/` (local, en `.gitignore`) |
+| Config del agente | `.claude/project-manager.config.json` (versionado) |
+
+**Configuración HOT:**
+
+| Parámetro | Valor |
+| --- | --- |
+| Proyecto | `CATALOGO TUCAN` (`ca90f51e-7073-49d0-bc22-dd6914cc573a`) |
+| Repo label | `catalogo` (`Thomas0881/catalogo-tucan`) |
+| Rama base | `develop` (rama de integración creada desde `main`) |
+| Ciclo de vida | `ready` → `in_progress` → `under_review` → `resolved` |
+
+### Flujo
+
+1. **FASE 0:** `project-manager` localiza o crea la solicitud (con assignee, `estimated_hours` y `due_date`).
+2. **Arrancar:** solicitud a `in_progress` + `create_github_issue_branch` con `extra_labels: ["hot"]`. HOT crea el issue y la rama `{prefix}/{issue}-{slug}` desde `develop`. NUNCA `git checkout -b` a mano: `git fetch` y checkout de la rama creada.
+3. **Implementar** en esa rama. No hay tests ni build: la verificación es manual, sirviendo la carpeta con Live Server.
+4. **PR:** push de la rama → `create_github_pr` hacia `develop` con `Closes #N` → solicitud a `under_review`. El merge en GitHub NO resuelve la solicitud.
+5. **Cierre:** el usuario confirma el merge → solicitud a `resolved` con el comentario `Real: X h (est. Y h)`.
+
+Commits con el código al final: `feat(scope): descripción (REQ-XXXXXX)` (también `fix`, `chore`, `refactor`, `docs`). Sin atribución a Claude, tampoco en lo que HOT escriba en GitHub.
+
+La etiqueta `hot` hace que `issue-quality.yml` no reescriba los issues creados por HOT.
+
+### Plantilla para invocar al agente
+
+```
+Agent(
+  subagent_type="project-manager",
+  description="HOT: {acción} REQ-XXXXXX",
+  prompt="
+    Project: CATALOGO TUCAN
+    Repo: catalogo (base branch develop)
+    ACCION: {crear solicitud | arrancar REQ-X | abrir PR de REQ-X | cerrar REQ-X tras merge | consultar}
+    CONTEXTO: {resumen del trabajo, archivos, criterio de aceptación}
+
+    REGLAS:
+    1. Lee .claude/project-manager.config.json y tu memoria antes de empezar.
+    2. Carga la skill .claude/skills/hot-mcp-workflows/SKILL.md.
+    3. Toda solicitud nace con assignee, estimated_hours y due_date. Ninguna > 16 h.
+    4. Al arrancar, pasa extra_labels: [\"hot\"] a create_github_issue_branch.
+    5. Sin atribución a Claude en issues, PR ni comentarios.
+    6. Anuncia cada valor derivado en una línea corregible y termina con la tabla resumen.
+    7. Cuando termines, DETENTE y retorna control.
+  "
+)
+```
 
 ## Ejecutar
 

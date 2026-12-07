@@ -14,6 +14,12 @@ concurrency:
 
 jobs:
   mejorar:
+    # Skip issues created by HOT (label "hot" or a bot author): HOT links its
+    # request to the issue body, so it must not be rewritten. "resolver" needs
+    # this job, so it is skipped too.
+    if: >-
+      !contains(github.event.issue.labels.*.name, 'hot') &&
+      github.event.issue.user.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
