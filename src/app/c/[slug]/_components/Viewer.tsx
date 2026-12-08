@@ -13,6 +13,7 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { IconButton } from "@/components/ui/IconButton";
 import { cx } from "@/lib/cx";
+import { sectionLabel } from "@/lib/catalog/edit";
 import { countPages, pageImage, type Slide } from "@/lib/catalog/render";
 import type { CatalogData, Page, Section } from "@/lib/catalog/types";
 import styles from "./viewer.module.css";
@@ -26,7 +27,7 @@ interface ViewerProps {
   canEdit: boolean;
 }
 
-const sectionName = (section: Section, index: number) => section.title.trim() || `Sección ${index + 1}`;
+const sectionName = (section: Section, index: number) => section.title.trim() || sectionLabel(index);
 
 function pagesLabel(slide: Slide, total: number) {
   const first = slide.firstPage + 1;
@@ -176,7 +177,7 @@ export function Viewer({ id, title, accent, data, canEdit }: ViewerProps) {
               </button>
               <div className={styles.mobileCurrent} aria-live="polite">
                 <span className={styles.eyebrow}>
-                  Sección {slide.sectionIndex + 1} · Pág. {slide.firstPage + 1} de {total}
+                  {sectionLabel(slide.sectionIndex)} · Pág. {slide.firstPage + 1} de {total}
                 </span>
                 <span className={styles.currentTitle}>{currentSection}</span>
               </div>
@@ -205,7 +206,7 @@ export function Viewer({ id, title, accent, data, canEdit }: ViewerProps) {
         <footer className={styles.bottom}>
           <nav className={cx(styles.navigator, styles.glass)} aria-label="Secciones">
             <div className={styles.current} aria-live="polite">
-              <span className={styles.eyebrow}>Sección {slide.sectionIndex + 1}</span>
+              <span className={styles.eyebrow}>{sectionLabel(slide.sectionIndex)}</span>
               <span className={styles.currentTitle}>{currentSection}</span>
               <span className={styles.currentPages}>{pagesLabel(slide, total)}</span>
             </div>
@@ -226,7 +227,7 @@ export function Viewer({ id, title, accent, data, canEdit }: ViewerProps) {
                       <PageThumb key={page.id} page={page} />
                     ))}
                   </span>
-                  <span className={styles.thumbLabel}>{i === 0 ? "Portada" : `S${i + 1}`}</span>
+                  <span className={styles.thumbLabel}>{s.sectionIndex === 0 ? "Portada" : `S${s.sectionIndex}`}</span>
                 </button>
               ))}
             </Strip>
@@ -357,7 +358,7 @@ function IndexPanel({ sections, slides, current, onPick, onClose }: IndexPanelPr
                     ))}
                   </span>
                   <span className={styles.indexText}>
-                    <span className={styles.eyebrow}>Sección {i + 1}</span>
+                    <span className={styles.eyebrow}>{sectionLabel(i)}</span>
                     <span className={styles.indexTitle}>{sectionName(section, i)}</span>
                     <span className={styles.currentPages}>
                       {section.pages.length > 1 ? `Págs. ${first}–${last}` : `Pág. ${first}`}

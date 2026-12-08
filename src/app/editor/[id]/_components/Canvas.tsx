@@ -1,0 +1,241 @@
+"use client";
+
+import { ArrowLeftRight, ImagePlus, Loader2, Maximize, Minimize, PenLine, Replace, Trash2 } from "lucide-react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { CatalogPage } from "@/components/catalog/CatalogPage";
+import { cx } from "@/lib/cx";
+import * as edit from "@/lib/catalog/edit";
+import { LAYOUT_CELLS } from "@/lib/catalog/normalize";
+import { formatSize, slotSizes } from "@/lib/catalog/render";
+import type { Block, CatalogData, Page } from "@/lib/catalog/types";
+import type { Selection } from "./EditorView";
+import styles from "./editor.module.css";
+
+interface Props {
+  pages: Page[];
+  accent: string;
+  pageNumbers: Map<string, number>;
+  selection: Selection;
+  uploading: ReadonlySet<string>;
+  onSelect: (selection: Selection) => void;
+  onPick: (target: { blockId: string }) => void;
+  onDropFile: (blockId: string, file: File) => void;
+  onSwapPages: () => void;
+  update: (change: (data: CatalogData) => CatalogData, key?: string) => void;
+}
+
+const DRAG_THRESHOLD = 6;
+
+interface Drag {
+  from: string;
+  src: string;
+  x: number;
+  y: number;
+  over: string | null;
+}
+
+/** The spread being edited: pages with an editing layer over each block. */
+export function Canvas({ pages, accent, pageNumbers, selection, uploading, onSelect, onPick, onDropFile, onSwapPages, update }: Props) {
+  const [drag, setDrag] = useState<Drag | null>(null);
+  // A drag ends with a click on the slot it started from; that click is ignored.
+  const swallowClick = useRef(false);
+
+  // Press on a picture and drag it over another slot to swap them.
+  function startDrag(event: ReactPointerEvent, block: Block) {
+    if (event.button !== 0 || block.type !== "image" || !block.items[0].src) return;
+    const start = { x: event.clientX, y: event.clientY };
+    let current: Drag | null = null;
+
+    const slotAt = (x: number, y: number) => {
+      const target = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-image-slot]");
+      return target?.dataset.imageSlot ?? null;
+    };
+    const move = (e: PointerEvent) => {
+      if (!current && Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_THRESHOLD) return;
+      current = { from: block.id, src: block.items[0].src, x: e.clientX, y: e.clientY, over: slotAt(e.clientX, e.clientY) };
+      setDrag(current);
+    };
+    const end = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", cancel);
+      if (!current) return;
+      swallowClick.current = true;
+      setTimeout(() => (swallowClick.current = false), 0);
+      const { from, over } = current;
+      setDrag(null);
+      if (over && over !== from) {
+        update((d) => edit.swapImages(d, from, over));
+        // The picture now lives in the target slot: select it there.
+        onSelect({ pageId: pages.find((p) => p.blocks.some((b) => b.id === over))?.id, blockId: over });
+      }
+    };
+    const cancel = () => {
+      current = null;
+      setDrag(null);
+      end();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", cancel);
+  }
+
+  return (
+    <section className={styles.canvas} aria-label="Páginas">
+      <div className={cx(styles.spread, pages.length > 1 && styles.pair)}>
+        {pages.map((page) => {
+          const sizes = slotSizes(page);
+          const summary = edit.pageSummary(page);
+          return (
+            <div key={page.id} className={styles.pageColumn}>
+              <CatalogPage
+                page={page}
+                accent={accent}
+                className={cx(styles.page, selection.pageId === page.id && pages.length > 1 && styles.pageActive)}
+                priority
+                renderBlockOverlay={(block) => (
+                  <BlockLayer
+                    block={block}
+                    index={page.blocks.indexOf(block)}
+                    page={page}
+                    size={formatSize(sizes[block.id])}
+                    selected={selection.blockId === block.id}
+                    uploading={uploading.has(block.id)}
+                    dropTarget={drag?.over === block.id && drag.from !== block.id}
+                    dragSource={drag?.from === block.id}
+                    onSelect={() => !swallowClick.current && onSelect({ pageId: page.id, blockId: block.id })}
+                    onPointerDown={(event) => startDrag(event, block)}
+                    onPick={() => onPick({ blockId: block.id })}
+                    onDropFile={(file) => onDropFile(block.id, file)}
+                    update={update}
+                  />
+                )}
+              />
+              <p className={styles.pageTag}>
+                Pág. {pageNumbers.get(page.id)} · {edit.layoutLabel(page.layout)}
+                {summary.slots > 1 && ` · ${summary.slots} espacios`}
+              </p>
+            </div>
+          );
+        })}
+        {pages.length > 1 && (
+          <button type="button" className={cx(styles.swapPages, styles.glass)} onClick={onSwapPages} aria-label="Intercambiar páginas" title="Intercambiar páginas">
+            <ArrowLeftRight size={15} />
+          </button>
+        )}
+      </div>
+      {drag && (
+        // eslint-disable-next-line @next/next/no-img-element -- drag preview of a Storage image
+        <img className={styles.dragGhost} src={drag.src} alt="" style={{ left: drag.x, top: drag.y }} />
+      )}
+    </section>
+  );
+}
+
+interface LayerProps {
+  block: Block;
+  index: number;
+  page: Page;
+  size: string;
+  selected: boolean;
+  uploading: boolean;
+  dropTarget: boolean;
+  dragSource: boolean;
+  onSelect: () => void;
+  onPointerDown: (event: ReactPointerEvent) => void;
+  onPick: () => void;
+  onDropFile: (file: File) => void;
+  update: (change: (data: CatalogData) => CatalogData) => void;
+}
+
+/** Editing layer over one block: select, drop a file, upload, context bar. */
+function BlockLayer({ block, index, page, size, selected, uploading, dropTarget, dragSource, onSelect, onPointerDown, onPick, onDropFile, update }: LayerProps) {
+  const [fileOver, setFileOver] = useState(false);
+  const isImage = block.type === "image";
+  const src = isImage ? block.items[0].src : "";
+  const label = isImage ? edit.slotLabel(page.layout, index) : block.type === "text" ? "Texto" : "Productos";
+  const imageCount = page.blocks.filter((b) => b.type === "image").length;
+  // Extra slots beyond the layout's cells can be removed; the rest are the template.
+  const removable = !isImage || (!src && imageCount > LAYOUT_CELLS[page.layout]);
+
+  return (
+    <div
+      className={cx(styles.layer, selected && styles.layerSelected, (dropTarget || fileOver) && styles.layerDrop, dragSource && styles.layerSource)}
+      data-image-slot={isImage ? block.id : undefined}
+      onDragOver={(event) => {
+        if (!isImage || !event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        setFileOver(true);
+      }}
+      onDragLeave={() => setFileOver(false)}
+      onDrop={(event) => {
+        if (!isImage) return;
+        event.preventDefault();
+        setFileOver(false);
+        const file = event.dataTransfer.files[0];
+        if (file) onDropFile(file);
+      }}
+    >
+      <button
+        type="button"
+        className={styles.layerHit}
+        onClick={onSelect}
+        onPointerDown={onPointerDown}
+        aria-label={`${label}${isImage ? (src ? ", con imagen" : ", vacío") : ""}`}
+        aria-pressed={selected}
+      />
+
+      {isImage && !src && !uploading && (
+        <button type="button" className={styles.emptySlot} onClick={onPick}>
+          <span className={styles.emptyCircle}>
+            <ImagePlus size={18} />
+          </span>
+          <span className={styles.emptyLabel}>Subir imagen</span>
+          <span className={styles.emptySub}>o arrastra un archivo</span>
+          {size && <span className={styles.emptySize}>{size}</span>}
+        </button>
+      )}
+
+      {uploading && (
+        <span className={styles.uploading}>
+          <Loader2 size={18} className={styles.spin} /> Subiendo…
+        </span>
+      )}
+
+      {selected && (
+        <div className={styles.contextBar} role="toolbar" aria-label={`Acciones de ${label}`}>
+          {isImage ? (
+            <>
+              <button type="button" onClick={onPick}>
+                <Replace size={14} /> {src ? "Reemplazar" : "Subir"}
+              </button>
+              {src && (
+                <button
+                  type="button"
+                  onClick={() => update((d) => edit.setFit(d, block.id, block.fit === "cover" ? "contain" : "cover"))}
+                  title={block.fit === "cover" ? "Mostrar la imagen completa" : "Rellenar el espacio"}
+                >
+                  {block.fit === "cover" ? <Minimize size={14} /> : <Maximize size={14} />} {block.fit === "cover" ? "Completa" : "Rellenar"}
+                </button>
+              )}
+              {src && (
+                <button type="button" className={styles.danger} onClick={() => update((d) => edit.clearImage(d, block.id))} aria-label="Quitar imagen" title="Quitar imagen (⌫)">
+                  <Trash2 size={14} />
+                </button>
+              )}
+            </>
+          ) : (
+            <span className={styles.contextNote}>
+              <PenLine size={14} /> Edita el {block.type === "text" ? "texto" : "bloque"} en el panel
+            </span>
+          )}
+          {removable && (!isImage || !src) && (
+            <button type="button" className={styles.danger} onClick={() => update((d) => edit.deleteBlock(d, block.id))} aria-label="Eliminar este espacio" title="Eliminar este espacio">
+              <Trash2 size={14} />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

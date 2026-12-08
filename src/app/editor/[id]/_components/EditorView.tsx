@@ -1,0 +1,311 @@
+"use client";
+
+import { Eye, Globe, GlobeLock, Home, PenLine, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LiquidBackground } from "@/components/backgrounds/LiquidBackground";
+import { useSlides } from "@/components/catalog/useSlides";
+import { Alert } from "@/components/ui/Alert";
+import type { MenuItem } from "@/components/ui/Menu";
+import { publishCatalogAction, unpublishCatalogAction } from "@/lib/catalog/actions";
+import { compressImage } from "@/lib/catalog/compress";
+import * as edit from "@/lib/catalog/edit";
+import { renameCatalog, uploadImage, type Catalog } from "@/lib/catalog/repo";
+import { Canvas } from "./Canvas";
+import { EditBar } from "./EditBar";
+import { EditorDialogs, type DialogState } from "./EditorDialogs";
+import { Filmstrip } from "./Filmstrip";
+import { LayoutPanel } from "./LayoutPanel";
+import { useEditorState } from "./useEditorState";
+import styles from "./editor.module.css";
+
+export interface Selection {
+  pageId?: string;
+  blockId?: string;
+}
+
+/** Where a picked file goes: an image slot or a product photo. */
+type UploadTarget = { blockId: string; productId?: string };
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement && Boolean(target.closest("input, textarea, select, [contenteditable]"));
+
+export function EditorView({ catalog }: { catalog: Catalog }) {
+  const router = useRouter();
+  const state = useEditorState(catalog.id, catalog.data);
+  const { data, update } = state;
+  const view = useSlides(catalog.id, data);
+  const [selection, setSelection] = useState<Selection>({});
+  const [uploading, setUploading] = useState<ReadonlySet<string>>(new Set());
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [meta, setMeta] = useState({ title: catalog.title, published: catalog.published, slug: catalog.slug });
+  const [panelOpen, setPanelOpen] = useState(false);
+
+  const slide = view.slide;
+
+  // The page the side panel edits: the selected one if it is on screen,
+  // otherwise the first page of the current slide.
+  const page = useMemo(() => {
+    if (!slide) return null;
+    return slide.pages.find((p) => p.id === selection.pageId) ?? slide.pages[0];
+  }, [slide, selection.pageId]);
+  const block = useMemo(() => {
+    if (!page || !selection.blockId) return null;
+    return page.blocks.find((b) => b.id === selection.blockId) ?? null;
+  }, [page, selection.blockId]);
+
+  // Page numbers across the whole catalog, for labels.
+  const pageNumbers = useMemo(() => {
+    const numbers = new Map<string, number>();
+    data.sections.flatMap((s) => s.pages).forEach((p, i) => numbers.set(p.id, i + 1));
+    return numbers;
+  }, [data]);
+
+  // Jumping to a section that was just created: its slide only exists after
+  // the next render, so the jump waits for it.
+  const [focus, setFocus] = useState<{ sectionId: string; pageId?: string } | null>(null);
+  const { slides, go } = view;
+  useEffect(() => {
+    if (!focus) return;
+    const target = slides.findIndex((s) => s.section.id === focus.sectionId && (!focus.pageId || s.pages.some((p) => p.id === focus.pageId)));
+    if (target < 0) return;
+    go(target);
+    setFocus(null); // eslint-disable-line react-hooks/set-state-in-effect -- one-shot jump
+  }, [focus, slides, go]);
+
+  const goToSection = useCallback((sectionId: string, pageId?: string) => {
+    setFocus({ sectionId, pageId });
+    setSelection(pageId ? { pageId } : {});
+  }, []);
+
+  // ── Uploads ──
+
+  const fileInput = useRef<HTMLInputElement>(null);
+  const uploadTarget = useRef<UploadTarget | null>(null);
+
+  const upload = useCallback(
+    async (target: UploadTarget, file: File) => {
+      const key = target.productId ?? target.blockId;
+      setUploading((set) => new Set(set).add(key));
+      setError(null);
+      try {
+        const blob = await compressImage(file);
+        if (!catalog.ownerId) throw new Error("Este catálogo no tiene dueño: no se pueden subir imágenes.");
+        const url = await uploadImage(state.db, blob, catalog.ownerId, catalog.id);
+        update((d) =>
+          target.productId ? edit.setProduct(d, target.blockId, target.productId, { image: url }) : edit.setImage(d, target.blockId, url, ""),
+        );
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "No se pudo subir la imagen.");
+      } finally {
+        setUploading((set) => {
+          const next = new Set(set);
+          next.delete(key);
+          return next;
+        });
+      }
+    },
+    [catalog.id, catalog.ownerId, state.db, update],
+  );
+
+  const pickFile = useCallback((target: UploadTarget) => {
+    uploadTarget.current = target;
+    fileInput.current?.click();
+  }, []);
+
+  // ── Leaving ──
+
+  const leave = useCallback(async () => {
+    await state.flush();
+    router.push("/inicio");
+    router.refresh();
+  }, [router, state]);
+
+  // ── Keyboard ──
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const mod = event.metaKey || event.ctrlKey;
+      const key = event.key.toLowerCase();
+      if (mod && key === "e") {
+        event.preventDefault();
+        void leave();
+        return;
+      }
+      if (dialog || isTyping(event.target)) return;
+      if (mod && key === "z") {
+        event.preventDefault();
+        if (event.shiftKey) state.redo();
+        else state.undo();
+      } else if (mod && key === "y") {
+        event.preventDefault();
+        state.redo();
+      } else if (mod || event.altKey) {
+        return;
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        view.next();
+        setSelection({});
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        view.prev();
+        setSelection({});
+      } else if ((event.key === "Backspace" || event.key === "Delete") && block?.type === "image" && block.items[0].src) {
+        event.preventDefault();
+        update((d) => edit.clearImage(d, block.id));
+      } else if (event.key === "Escape") {
+        setSelection((s) => ({ pageId: s.pageId }));
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [block, dialog, leave, state, update, view]);
+
+  // ── Catalog-level actions ──
+
+  async function togglePublished() {
+    const result = meta.published ? await unpublishCatalogAction(catalog.id) : await publishCatalogAction(catalog.id);
+    if (!result.ok) return setError(result.error);
+    setMeta((m) => ({ ...m, published: result.value.published, slug: result.value.slug }));
+  }
+
+  async function rename(title: string) {
+    try {
+      const saved = await renameCatalog(state.db, catalog.id, title);
+      setMeta((m) => ({ ...m, title: saved.title }));
+      setDialog(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo renombrar.");
+    }
+  }
+
+  const moreItems: MenuItem[] = [
+    { label: "Renombrar catálogo", icon: <PenLine size={15} />, onSelect: () => setDialog({ kind: "rename" }) },
+    ...(meta.published && meta.slug
+      ? [
+          { label: "Ver como lector", icon: <Eye size={15} />, onSelect: () => window.open(`/c/${meta.slug}`, "_blank", "noopener") },
+          { label: "Despublicar", icon: <GlobeLock size={15} />, onSelect: () => void togglePublished() },
+        ]
+      : [{ label: "Publicar", icon: <Globe size={15} />, onSelect: () => void togglePublished() }]),
+    { label: "Borrar…", icon: <Trash2 size={15} />, onSelect: () => setDialog({ kind: "delete" }), tone: "danger", separated: true },
+    { label: "Volver a Inicio", icon: <Home size={15} />, onSelect: () => void leave(), separated: true },
+  ];
+
+  const sectionIndex = slide?.sectionIndex ?? -1;
+
+  return (
+    <main className={styles.editor}>
+      <LiquidBackground veil={0.55} />
+      <h1 className="sr-only">Editando «{meta.title}»</h1>
+
+      <EditBar
+        sectionLabel={slide ? edit.sectionLabel(sectionIndex) : "Sin secciones"}
+        sectionTitle={slide?.section.title ?? ""}
+        onSection={slide ? () => setDialog({ kind: "section" }) : undefined}
+        status={state.status}
+        savedAt={state.savedAt}
+        onRetry={state.retry}
+        canUndo={state.canUndo}
+        canRedo={state.canRedo}
+        onUndo={state.undo}
+        onRedo={state.redo}
+        onDone={() => void leave()}
+        moreItems={moreItems}
+        panelOpen={panelOpen}
+        onTogglePanel={() => setPanelOpen((open) => !open)}
+      />
+
+      {error && (
+        <div className={styles.toast}>
+          <Alert tone="error">{error}</Alert>
+          <button type="button" className={styles.toastClose} onClick={() => setError(null)} aria-label="Cerrar aviso">
+            ×
+          </button>
+        </div>
+      )}
+
+      {slide && page ? (
+        <>
+          <LayoutPanel
+            className={panelOpen ? styles.panelOpen : undefined}
+            page={page}
+            pageNumber={pageNumbers.get(page.id) ?? 1}
+            side={slide.pages.length > 1 ? (slide.pages[0].id === page.id ? "izquierda" : "derecha") : null}
+            selectedBlockId={block?.id}
+            uploading={uploading}
+            onSelectBlock={(blockId) => setSelection({ pageId: page.id, blockId })}
+            onPick={pickFile}
+            update={update}
+          />
+          <Canvas
+            pages={slide.pages}
+            accent={catalog.accent}
+            pageNumbers={pageNumbers}
+            selection={{ pageId: page.id, blockId: block?.id }}
+            uploading={uploading}
+            onSelect={setSelection}
+            onPick={pickFile}
+            onDropFile={(blockId, file) => void upload({ blockId }, file)}
+            onSwapPages={() => update((d) => edit.swapPages(d, slide.section.id))}
+            update={update}
+          />
+        </>
+      ) : (
+        <div className={styles.emptyCanvas}>
+          <p>El catálogo está vacío.</p>
+          <button type="button" className={styles.primaryPill} onClick={() => setDialog({ kind: "newSection", index: 0 })}>
+            Crear la primera sección
+          </button>
+        </div>
+      )}
+
+      <Filmstrip
+        sections={data.sections}
+        currentSectionId={slide?.section.id}
+        onOpen={(sectionId) => goToSection(sectionId)}
+        onInsert={(index) => setDialog({ kind: "newSection", index })}
+        onMove={(sectionId, to) => update((d) => edit.moveSection(d, sectionId, to))}
+      />
+
+      <div className={styles.hints} aria-hidden="true">
+        <span>
+          <kbd>⌘E</kbd> Salir
+        </span>
+        <span>
+          <kbd>⌘Z</kbd> Deshacer
+        </span>
+        <span>
+          <kbd>← →</kbd> Navegar
+        </span>
+        <span>
+          <kbd>⌫</kbd> Quitar imagen
+        </span>
+      </div>
+
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/webp,image/png,image/jpeg,image/avif"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file && uploadTarget.current) void upload(uploadTarget.current, file);
+        }}
+      />
+
+      <EditorDialogs
+        dialog={dialog}
+        onClose={() => setDialog(null)}
+        data={data}
+        slide={slide}
+        catalogTitle={meta.title}
+        onRename={rename}
+        update={update}
+        onCreated={goToSection}
+        onCleared={() => setSelection({})}
+      />
+    </main>
+  );
+}
