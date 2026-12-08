@@ -14,6 +14,13 @@ Se migra a **Next.js 16 (App Router, TypeScript, `src/`) + Supabase** (Postgres,
 - Comandos: `npm run dev`, `npm run build`, `npm run lint`. Supabase local (requiere Docker Desktop abierto): `npm run db:start`, `npm run db:reset` (reaplica las migraciones) y `npm run test:rls` (prueba las reglas RLS contra el stack local).
 - Estilos: CSS Modules + variables globales (sin Tailwind). Cache Components desactivado.
 - Tokens del .pen en `src/app/globals.css` (`--bg`, `--surface`, `--text`, `--muted`, `--accent`, `--glass*`…, por `[data-theme]`). Fuentes `--font-ui` (Inter) y `--font-brand` (Inter Tight). El tema se guarda en `localStorage` (`tucan-theme`) y un script inline en `layout.tsx` lo aplica antes del primer pintado (`src/lib/theme.ts`, `ThemeToggle`).
+- Auth (Supabase, email y contraseña; Google pendiente):
+  - Clientes en `src/lib/supabase/` (`server.ts` y `client.ts`).
+  - `src/proxy.ts` (en Next 16 reemplaza a `middleware.ts`) refresca la sesión y protege rutas según `src/lib/auth/routes.ts`: `/inicio`, `/editor/*` y `/nueva-clave` piden sesión; `/login`, `/registro` y `/recuperar` son solo para invitados.
+  - Las acciones están en `src/app/(auth)/actions.ts`. Los enlaces de los correos llegan a `src/app/auth/confirm/route.ts` (`code` PKCE o `token_hash`). `next` pasa por `safeNext` para no salir del sitio.
+  - En local la confirmación de email está activada: los correos se ven en Mailpit, en http://127.0.0.1:54324.
+  - Para usar la app contra Supabase local: `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` y la key de `npx supabase status`.
+  - Si `supabase start` falla al descargar una imagen de PostgREST, borrar `supabase/.temp/rest-version`: `link` fija versiones de la nube que pueden no existir como imagen.
 - Logo: `src/components/brand/Logo.tsx` (tamaños `s`/`m`/`l`, que son los componentes «Logo Tucán» del .pen).
 - Env: copiar `.env.example` a `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Proyecto en la nube: ref `pfhglqbfbwiblxkjijzj`, ya vinculado con la CLI. Para subir migraciones: `npx supabase db push --remote --dry-run` y luego sin `--dry-run`. Sin `--remote` el comando apunta al stack local.
 - Base de datos (`supabase/migrations/`): `profiles` (un trigger la crea al registrarse) y `catalogs`. El árbol del catálogo va en `data` (jsonb, mismo formato que `normalize`). Una plantilla es `is_template = true`; si no tiene dueño (`owner_id` null) es del sistema y la lee cualquier usuario con sesión. RLS: cada usuario solo accede a lo suyo. El visor público lee con la RPC `get_published_catalog(slug)`: no hay lectura anónima directa de la tabla.

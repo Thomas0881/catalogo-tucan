@@ -14,19 +14,23 @@ function check(name, ok) {
   if (!ok) failed += 1;
 }
 
+const anon = createClient(URL, KEY, { auth: { persistSession: false } });
+const admin = createClient(URL, SECRET, { auth: { persistSession: false } });
+
+// Email confirmation is on, so test users are created already confirmed.
 async function user(email) {
+  const password = "test-password-123";
+  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name: email } });
+  if (created.error) throw created.error;
   const sb = createClient(URL, KEY, { auth: { persistSession: false } });
-  const { error } = await sb.auth.signUp({ email, password: "test-password-123", options: { data: { name: email } } });
+  const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) throw error;
-  const { data } = await sb.auth.getUser();
-  return { sb, id: data.user.id };
+  return { sb, id: created.data.user.id };
 }
 
 const stamp = Date.now();
 const a = await user(`a${stamp}@test.local`);
 const b = await user(`b${stamp}@test.local`);
-const anon = createClient(URL, KEY, { auth: { persistSession: false } });
-const admin = createClient(URL, SECRET, { auth: { persistSession: false } });
 
 // Profiles come from the sign-up trigger.
 const profA = await a.sb.from("profiles").select("*");
