@@ -13,6 +13,8 @@ Se migra a **Next.js 16 (App Router, TypeScript, `src/`) + Supabase** (Postgres,
 - La app vanilla original vive en `legacy/` como referencia hasta terminar (ESLint la ignora). Las secciones «Ejecutar `legacy/`» y «Arquitectura» describen esa versión.
 - Comandos: `npm run dev`, `npm run build`, `npm run lint`. Sin tests todavía.
 - Estilos: CSS Modules + variables globales (sin Tailwind). Cache Components desactivado.
+- Tokens del .pen en `src/app/globals.css` (`--bg`, `--surface`, `--text`, `--muted`, `--accent`, `--glass*`…, por `[data-theme]`). Fuentes `--font-ui` (Inter) y `--font-brand` (Inter Tight). El tema se guarda en `localStorage` (`tucan-theme`) y un script inline en `layout.tsx` lo aplica antes del primer pintado (`src/lib/theme.ts`, `ThemeToggle`).
+- Logo: `src/components/brand/Logo.tsx` (tamaños `s`/`m`/`l`, que son los componentes «Logo Tucán» del .pen).
 - Env: copiar `.env.example` a `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
 - `next dev` regenera `AGENTS.md`. Esta versión de Next trae cambios: consultar `node_modules/next/dist/docs/` antes de escribir código de Next.
 
