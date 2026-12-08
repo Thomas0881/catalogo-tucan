@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
-import { BlobBackground } from "@/components/backgrounds/BlobBackground";
+import { LiquidBackground } from "@/components/backgrounds/LiquidBackground";
 import { ButtonLink } from "@/components/ui/Button";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { getCatalog, RepoError } from "@/lib/catalog/repo";
@@ -18,7 +18,7 @@ export default async function EditorPage({ params }: PageProps<"/editor/[id]">) 
 
   return (
     <main style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: 16 }}>
-      <BlobBackground />
+      <LiquidBackground veil={0.55} />
       <GlassPanel strength="panel" radius={28} style={{ maxWidth: 420, padding: 28, display: "grid", gap: 12, textAlign: "center" }}>
         <h1 style={{ fontSize: 22, letterSpacing: "-0.5px" }}>{catalog.title}</h1>
         <p style={{ color: "var(--muted)", fontSize: 13 }}>

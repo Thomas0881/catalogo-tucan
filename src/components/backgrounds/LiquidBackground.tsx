@@ -42,7 +42,11 @@ const RENDER_SCALE = 0.5;
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 
-export function LiquidBackground({ speed = 0.35 }: { speed?: number }) {
+/**
+ * `veil` (0–1) lays the page background over the shader to soften it,
+ * e.g. behind app screens full of cards.
+ */
+export function LiquidBackground({ speed = 0.35, veil = 0 }: { speed?: number; veil?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -134,5 +138,10 @@ export function LiquidBackground({ speed = 0.35 }: { speed?: number }) {
     };
   }, [speed]);
 
-  return <canvas ref={ref} className={styles.canvas} aria-hidden="true" />;
+  return (
+    <>
+      <canvas ref={ref} className={styles.canvas} aria-hidden="true" />
+      {veil > 0 && <div className={styles.veil} style={{ opacity: veil }} aria-hidden="true" />}
+    </>
+  );
 }

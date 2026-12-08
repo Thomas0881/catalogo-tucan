@@ -3,7 +3,7 @@
 import { ArrowRight, LayoutGrid, LayoutTemplate, List, PenLine, Search, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { BlobBackground } from "@/components/backgrounds/BlobBackground";
+import { LiquidBackground } from "@/components/backgrounds/LiquidBackground";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ChipGroup } from "@/components/ui/ChipGroup";
@@ -109,7 +109,7 @@ export function HomeView({ user, catalogs, templates }: Props) {
 
   return (
     <div className={styles.screen}>
-      <BlobBackground />
+      <LiquidBackground veil={0.55} />
       <Sidebar user={user} catalogCount={catalogs.length} templateCount={templates.length} onCreate={create} creating={busy === "create"} />
 
       <main className={styles.main} id="inicio">

@@ -7,3 +7,11 @@
   display: block;
   background: var(--bg);
 }
+
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  pointer-events: none;
+}
