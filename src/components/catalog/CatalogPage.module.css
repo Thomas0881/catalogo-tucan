@@ -1,0 +1,341 @@
+/* A catalog page: 596 × 780 template, white paper in both themes. Text sizes
+   use container units so a page reads the same at any width. */
+.page {
+  --catalog-accent: #8c6d31;
+  position: relative;
+  aspect-ratio: 596 / 780;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  color: #1f1d1a;
+  container-type: inline-size;
+}
+
+.blocks {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* stack and single: one under another (the flex column above). */
+
+.columns,
+.grid {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.columns {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid > .block:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.feature-left,
+.feature-right {
+  flex-direction: row;
+}
+
+.feature-right {
+  flex-direction: row-reverse;
+}
+
+.featureMain,
+.featureSide {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.featureMain > .block,
+.featureSide > .image {
+  flex: 1 1 0;
+}
+
+/* ── Blocks ── */
+
+.block {
+  position: relative;
+  min-height: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.text,
+.products {
+  padding: 2.5% 6%;
+}
+
+.image {
+  flex: 1;
+  display: flex;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+.contain {
+  object-fit: contain;
+}
+
+.emptySlot,
+.empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.4em;
+  width: 100%;
+  height: 100%;
+  min-height: 6em;
+  color: #b3aa99;
+  background: #f7f5f0;
+  font-size: 1.8cqw;
+}
+
+.emptyVisible {
+  outline: 1.5px dashed #cfc7b8;
+  outline-offset: -6px;
+}
+
+.emptyIcon {
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+.emptySize {
+  opacity: 0.8;
+}
+
+.textTitle {
+  font-size: 2.6cqw;
+  line-height: 1.2;
+  margin-bottom: 0.6em;
+}
+
+.textBody {
+  font-size: 1.8cqw;
+  line-height: 1.45;
+  margin-bottom: 0.5em;
+}
+
+/* ── Products ── */
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 2.5%;
+}
+
+.product {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.productImage,
+.productPlaceholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #f3f1ec;
+}
+
+.productImage {
+  display: block;
+  object-fit: contain;
+}
+
+.productPlaceholder {
+  display: grid;
+  place-items: center;
+  font-size: 2.6cqw;
+  font-weight: 600;
+  color: #b3aa99;
+}
+
+.productBadge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--catalog-accent);
+  color: #fff;
+  padding: 0.25em 0.5em;
+  font-size: 1.4cqw;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.productBody {
+  padding-top: 4%;
+}
+
+.productName {
+  font-size: 1.85cqw;
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+.productDesc {
+  margin-top: 0.35em;
+  font-size: 1.5cqw;
+  line-height: 1.3;
+  color: #666;
+}
+
+.productPrice {
+  margin-top: 0.5em;
+  display: flex;
+  gap: 0.5em;
+  align-items: baseline;
+  font-size: 2.1cqw;
+  color: var(--catalog-accent);
+}
+
+.productPrice s {
+  font-size: 1.5cqw;
+  color: #999;
+}
+
+/* ── Product links (hotspots), as in the .pen: a dark glass dot with a bag;
+   on hover or focus a frosted tag with the name slides out. ── */
+
+.hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hotspot {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 14px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hotspot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at center, #ffffff29, #ffffff0a 70%);
+  box-shadow: inset 0 0 0 1px #ffffff80;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.hotspot:hover::before,
+.hotspot:focus-visible::before {
+  opacity: 1;
+}
+
+.hotspotPin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: block;
+}
+
+.hotspotDot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #0a0a0acc;
+  border: 1px solid #fff;
+  color: #fff;
+  box-shadow: 0 0 0 4px #ffffff40;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 7px #ffffff26;
+  }
+}
+
+.hotspotTag {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  translate: -6px -50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 220px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: #ffffffb8;
+  border: 1px solid #ffffffe6;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 8px 24px #00000029;
+  color: #0a0a0a;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, translate 0.25s ease;
+}
+
+.flip .hotspotTag {
+  left: auto;
+  right: calc(100% + 8px);
+  translate: 6px -50%;
+}
+
+.hotspot:hover .hotspotTag,
+.hotspot:focus-visible .hotspotTag {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+.hotspotName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+.hotspotGo {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.hotspot:focus-visible .hotspotDot {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspotDot {
+    animation: none;
+  }
+}

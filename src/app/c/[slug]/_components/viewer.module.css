@@ -1,0 +1,649 @@
+/* «Visor · Escritorio» (A8fOA) and «Visor · Móvil» (eUXHF) from the .pen. */
+
+.viewer {
+  /* Page size: as tall as the room between the top bar and the navigator. */
+  --page-w: min(40vw, calc((100dvh - 300px) * 596 / 780));
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--text);
+}
+
+.glass {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-stroke);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  box-shadow: 0 16px 44px #00000024;
+}
+
+/* ── Top bar ── */
+
+.top {
+  position: absolute;
+  inset: 20px 24px auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.top > * {
+  pointer-events: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 16px 8px 8px;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brandText {
+  display: grid;
+  min-width: 0;
+}
+
+.brandName {
+  font-family: var(--font-brand);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.brandSub {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+}
+
+.action,
+.editButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action:hover,
+.action[aria-expanded="true"] {
+  background: var(--soft);
+}
+
+.editButton {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.editButton:hover {
+  opacity: 0.9;
+}
+
+.action:focus-visible,
+.editButton:focus-visible,
+.thumb:focus-visible,
+.mobileThumb:focus-visible,
+.roundSoft:focus-visible,
+.indexItem:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Slides ── */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.track {
+  display: flex;
+  height: 100%;
+}
+
+.animated {
+  transition: translate 0.55s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.slide {
+  flex: 0 0 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  /* Centre the spread in the room between the top bar and the navigator. */
+  padding: 92px 0 160px;
+  align-items: center;
+}
+
+.spread {
+  position: relative;
+  display: flex;
+  box-shadow: 0 24px 60px #00000033;
+}
+
+.page {
+  width: var(--page-w);
+}
+
+/* Spine: a soft shade where the two pages meet. */
+.pair::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 50px;
+  translate: -50% 0;
+  background: linear-gradient(90deg, transparent, #0000001f 48%, #00000029 50%, #0000001f 52%, transparent);
+  pointer-events: none;
+}
+
+.arrow {
+  position: absolute;
+  top: calc(50% - 34px);
+  z-index: 2;
+}
+
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.arrowPrev {
+  left: max(24px, calc(50% - var(--page-w) - 88px));
+}
+
+.arrowNext {
+  right: max(24px, calc(50% - var(--page-w) - 88px));
+}
+
+/* ── Desktop navigator ── */
+
+.bottom {
+  position: absolute;
+  inset: auto 24px 14px;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.navigator {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  padding: 12px 16px;
+  border-radius: 24px;
+}
+
+.current {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  width: 170px;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.currentTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.currentPages {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+}
+
+.sep {
+  flex: none;
+  width: 1px;
+  height: 52px;
+  background: var(--border);
+}
+
+.strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.thumb {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.thumb:hover {
+  opacity: 1;
+}
+
+.thumbPages {
+  display: flex;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.pageThumb {
+  display: block;
+  width: 30px;
+  height: 39px;
+  object-fit: cover;
+  background: #fff;
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+
+.thumbLabel {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+}
+
+.thumb.thumbActive {
+  opacity: 1;
+  color: var(--text);
+}
+
+.thumbActive .thumbPages {
+  border-color: var(--accent);
+}
+
+.thumbActive .thumbLabel {
+  font-weight: 700;
+}
+
+.progressBox {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  width: 110px;
+}
+
+.progressValue {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+.progressTrack {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.hints {
+  display: flex;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.hints span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hints kbd {
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--glass-stroke);
+  background: var(--glass);
+  color: var(--text);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* ── Index ── */
+
+.indexBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #00000026;
+  animation: fade 0.15s ease;
+}
+
+.indexPanel {
+  position: absolute;
+  top: 76px;
+  right: 24px;
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100dvh - 100px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background: var(--surface);
+  animation: drop 0.18s ease;
+}
+
+.indexHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 6px 20px;
+}
+
+.indexHead h2 {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+
+.indexList {
+  list-style: none;
+  overflow-y: auto;
+  padding: 4px 8px 10px;
+}
+
+.indexItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.indexItem:hover {
+  background: var(--soft);
+}
+
+.indexActive .thumbPages {
+  border-color: var(--accent);
+}
+
+.indexActive {
+  background: var(--soft);
+}
+
+.indexText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.indexTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* ── Messages (empty catalog, not found) ── */
+
+.message {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.messageCard {
+  max-width: 400px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px;
+  text-align: center;
+}
+
+.messageCard h1 {
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.messageCard p {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.messageIcon {
+  color: var(--muted);
+}
+
+/* ── Mobile (≤768px): a page per slide, navigator at the bottom ── */
+
+.mobileBottom {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .viewer {
+    --page-w: min(calc(100vw - 24px), calc((100dvh - 350px) * 596 / 780));
+  }
+
+  .top {
+    inset: 12px 12px auto;
+  }
+
+  .brand {
+    padding: 6px 14px 6px 6px;
+  }
+
+  .brandSub {
+    display: none;
+  }
+
+  .actions {
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .action,
+  .editButton {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .actionLabel {
+    display: none;
+  }
+
+  .slide {
+    padding: 70px 12px 230px;
+  }
+
+  .spread {
+    box-shadow: 0 20px 50px #00000080;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .mobileBottom {
+    position: absolute;
+    inset: auto 12px 12px;
+    z-index: 3;
+    display: grid;
+    gap: 14px;
+  }
+
+  .swipeHint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .mobileNav {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 26px;
+  }
+
+  .mobileTop {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .roundSoft {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .roundSoft:disabled {
+    opacity: 0.4;
+  }
+
+  .mobileCurrent {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    justify-items: center;
+    gap: 1px;
+    text-align: center;
+  }
+
+  .mobileCurrent .currentTitle {
+    max-width: 100%;
+  }
+
+  .strip {
+    gap: 8px;
+  }
+
+  .mobileThumb {
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    opacity: 0.75;
+    cursor: pointer;
+  }
+
+  .mobileThumb .pageThumb {
+    width: 26px;
+    height: 34px;
+    border-radius: 4px;
+  }
+
+  .mobileThumb.thumbActive {
+    opacity: 1;
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .progressTrack {
+    height: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated {
+    transition: none;
+  }
+}

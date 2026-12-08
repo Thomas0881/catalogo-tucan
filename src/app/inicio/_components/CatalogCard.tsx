@@ -1,4 +1,4 @@
-import { BookOpen, Calendar, Copy, Ellipsis, Globe, GlobeLock, LayoutTemplate, PenLine, Trash2 } from "lucide-react";
+import { BookOpen, Calendar, Copy, Ellipsis, Eye, Globe, GlobeLock, LayoutTemplate, PenLine, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { LayoutThumb } from "@/components/catalog/LayoutThumb";
 import { Menu, type MenuItem } from "@/components/ui/Menu";
@@ -24,6 +24,9 @@ export function CatalogCard({ catalog, view, onCommand }: Props) {
     catalog.published
       ? { label: "Despublicar", icon: <GlobeLock size={15} />, onSelect: run("unpublish") }
       : { label: "Publicar", icon: <Globe size={15} />, onSelect: run("publish") },
+    ...(catalog.published && catalog.slug
+      ? [{ label: "Ver como lector", icon: <Eye size={15} />, onSelect: () => window.open(`/c/${catalog.slug}`, "_blank", "noopener") }]
+      : []),
     { label: "Guardar como plantilla", icon: <LayoutTemplate size={15} />, onSelect: run("template") },
     { label: "Eliminar", icon: <Trash2 size={15} />, onSelect: run("delete"), tone: "danger", separated: true },
   ];

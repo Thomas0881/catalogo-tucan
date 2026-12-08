@@ -27,10 +27,13 @@ Se migra a **Next.js 16 (App Router, TypeScript, `src/`) + Supabase** (Postgres,
   - `src/components/backgrounds/LiquidBackground`: el shader `liquid-mono.glsl` del .pen en WebGL. Cambia de paleta según el tema y respeta `prefers-reduced-motion`. Las pantallas de la app (Inicio, editor) lo usan con `veil={0.55}`: una capa de `--bg` encima lo suaviza. En la limpieza no se llama `loseContext()`: Strict Mode reusa el contexto.
   - `src/components/decor/FloatingCard`: imagen en un marco de vidrio rotado.
   - `src/components/catalog/LayoutThumb`: página en blanco con las celdas de un layout (miniaturas de plantillas y portadas sin foto).
+  - `src/components/catalog/CatalogPage`: render de una página en React (port de `catalog-render.js`): layouts, bloques image/products/text y hotspots con el estilo del .pen. `showEmpty` muestra las celdas vacías con su tamaño ideal (para el editor) y `renderBlockOverlay` permite dibujar encima de cada bloque.
+  - `src/components/catalog/useSlides`: diapositivas y posición actual (sección por diapositiva en escritorio, página en móvil ≤768px; la posición se guarda en `sessionStorage` `tucan-view` por catálogo).
   - Clase global `.sr-only` en `globals.css`.
   - Iconos: `lucide-react`, la misma librería del .pen.
   - Helper `cx` en `src/lib/cx.ts`.
 - Pantallas de auth: `src/app/(auth)/layout.tsx` monta el fondo, el hero (`_components/AuthHero`, cuyo título depende de la ruta), las tarjetas flotantes y la tarjeta (`_components/AuthCard`, con el selector Login/Registro). Las páginas solo renderizan su formulario de `forms.tsx`. Google usa `signInWithGoogle`: si el proveedor no está activo en Supabase (lo consulta en `/auth/v1/settings`), muestra un aviso en vez de fallar. Fotos de las tarjetas: `public/auth/` (Unsplash).
+- Visor público `/c/[slug]` (`src/app/c/[slug]/`, diseños «Visor · Escritorio/Móvil»): página de servidor con metadatos OG que lee con `getPublishedCatalog` (funciona sin sesión) y `_components/Viewer` (cliente): flechas, teclado (← → Espacio Inicio Fin), swipe, índice, miniaturas y avance. «Editar» y ⌘E solo aparecen si el lector es el dueño. Helpers puros en `src/lib/catalog/render.ts` (`safeUrl`, `slotSizes`, `buildSlides`, `findSlide`, `pageImage`), con tests.
 - Inicio (`src/app/inicio/`, diseño «Inicio · Escritorio»):
   - `page.tsx` (servidor) lee el perfil, `listCatalogs` y `listTemplates`, y se los pasa a `_components/HomeView` (cliente).
   - `HomeView` maneja la búsqueda (⌘K/Ctrl+K), la vista de cuadrícula o lista, los filtros de plantillas y los diálogos. Llama a las Server Actions de `src/lib/catalog/actions.ts`.
