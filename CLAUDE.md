@@ -4,7 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es
 
-Catálogo/revista web estático ("Separata Economía") con editor integrado en el navegador. JS vanilla, sin build, sin dependencias, sin tests ni linter. La interfaz está en español; los comentarios del código, en inglés.
+Catálogo/revista web ("Separata Economía") con editor integrado en el navegador. La interfaz está en español; los comentarios del código, en inglés.
+
+## Migración en curso (rama `next-migration`)
+
+Se migra a **Next.js 16 (App Router, TypeScript, `src/`) + Supabase** (Postgres, Auth, Storage), con el rediseño hecho en pen.dev (`C:/Users/gthom/Downloads/TUCAN/untitled.pen`, que se lee con el MCP `pencil`). Las tareas y fases están en HOT, proyecto «CATALOGO TUCAN» (hitos F0–F6).
+
+- La app vanilla original vive en `legacy/` como referencia hasta terminar (ESLint la ignora). Las secciones «Ejecutar `legacy/`» y «Arquitectura» describen esa versión.
+- Comandos: `npm run dev`, `npm run build`, `npm run lint`. Sin tests todavía.
+- Estilos: CSS Modules + variables globales (sin Tailwind). Cache Components desactivado.
+- Env: copiar `.env.example` a `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+- `next dev` regenera `AGENTS.md`. Esta versión de Next trae cambios: consultar `node_modules/next/dist/docs/` antes de escribir código de Next.
 
 ## Git
 
@@ -18,13 +28,13 @@ Ambos usan `anthropics/claude-code-action@v1` con el secret `CLAUDE_CODE_OAUTH_T
 - `.github/workflows/issue-quality.yml`: al abrir un issue, job `mejorar` lo revisa, reestructura y etiqueta (`calidad-revisada`), o pide datos (`necesita-info`). Solo lee código y edita el issue. Después, job `resolver` hace que Claude lo resuelva, solo si menciona `@claude` y no tiene `necesita-info`.
 - `.github/workflows/claude.yml`: responde a `@claude` en comentarios y revisiones, y a issues asignados. No escucha `opened` para no adelantarse a `issue-quality.yml`.
 
-## Ejecutar
+## Ejecutar `legacy/`
 
-- Servir la carpeta por http (VS Code Live Server). No abrir `index.html` como `file://`: «Descargar» lee archivos con `fetch` y necesita http(s).
-- `.vscode/settings.json` hace que Live Server ignore `public/**` para que no recargue mientras se edita.
-- Los scripts y el CSS llevan `?v=30` en `index.html`. Sube ese número al cambiar JS/CSS para invalidar la caché.
+- Servir `legacy/` por http (VS Code Live Server). No abrir `index.html` como `file://`: «Descargar» lee archivos con `fetch` y necesita http(s).
+- `.vscode/settings.json` hace que Live Server ignore `**/public/**` para que no recargue mientras se edita.
+- Los scripts y el CSS llevan `?v=30` en `legacy/index.html`. Sube ese número al cambiar JS/CSS para invalidar la caché.
 
-## Arquitectura
+## Arquitectura (`legacy/`)
 
 Scripts clásicos (no módulos ES) cargados en orden por `index.html`. Cada uno es una IIFE que expone un global en `window`:
 

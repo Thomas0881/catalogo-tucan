@@ -1,10 +1,12 @@
 # Catálogo Tucán — Separata Economía
 
-Catálogo/revista web estático («Separata Economía») con un editor integrado en el navegador. Está hecho con JavaScript vanilla: no necesita build, dependencias ni servidor propio.
+Catálogo/revista web estático («Separata Economía») con un editor integrado en el navegador.
 
-## Cómo ejecutarlo
+> **Migración en curso:** el proyecto pasa a Next.js + Supabase (rama `next-migration`). La app nueva vive en `src/`: `npm install` y luego `npm run dev`, con `.env.local` creado a partir de `.env.example`. La versión vanilla descrita abajo está en `legacy/` hasta que termine la migración.
 
-Sirve la carpeta por http, por ejemplo con la extensión **Live Server** de VS Code.
+## Cómo ejecutarlo (`legacy/`)
+
+Sirve la carpeta `legacy/` por http, por ejemplo con la extensión **Live Server** de VS Code.
 
 > No abras `index.html` directamente como `file://`: la opción «Descargar» lee archivos con `fetch` y necesita http(s).
 
@@ -17,7 +19,7 @@ La configuración de `.vscode/settings.json` hace que Live Server ignore `public
 - **Descargar**: genera en el navegador un ZIP de solo lectura con el catálogo, listo para subir a [Netlify Drop](https://app.netlify.com/drop).
 - **Tema**: claro/oscuro, se recuerda en el navegador.
 
-## Estructura
+## Estructura (`legacy/`)
 
 | Archivo | Función |
 | --- | --- |
