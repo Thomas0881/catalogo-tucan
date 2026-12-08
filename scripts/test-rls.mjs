@@ -1,4 +1,4 @@
-// RLS check against the LOCAL Supabase stack (`npx supabase start`).
+// RLS and Storage checks against the LOCAL Supabase stack (`npx supabase start`).
 // Usage: node scripts/test-rls.mjs   (needs `npx supabase db reset` first for a clean run)
 import { execSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
@@ -75,5 +75,27 @@ check("unpublished catalog is no longer served", (await anon.rpc("get_published_
 check("invalid accent is rejected", !!(await a.sb.from("catalogs").insert({ title: "x", accent: "red" })).error);
 check("data must be a JSON object", !!(await a.sb.from("catalogs").insert({ title: "x", data: [] })).error);
 
-console.log(failed ? `\n${failed} check(s) failed` : "\nAll RLS checks passed");
+// Storage: catalog-images/{owner_id}/{catalog_id}/{file}.
+const BUCKET = "catalog-images";
+const png = new Blob([Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0))], { type: "image/png" });
+const catB = (await b.sb.from("catalogs").insert({ title: "Catálogo de B" }).select().single()).data;
+const pathA = `${a.id}/${catA.id}/foto.png`;
+
+const up = await a.sb.storage.from(BUCKET).upload(pathA, png, { contentType: "image/png" });
+check("A uploads into own catalog folder", !up.error);
+const publicUrl = a.sb.storage.from(BUCKET).getPublicUrl(pathA).data.publicUrl;
+check("image is served by public URL", (await fetch(publicUrl)).status === 200);
+check("B cannot upload into A's folder", !!(await b.sb.storage.from(BUCKET).upload(`${a.id}/${catA.id}/x.png`, png, { contentType: "image/png" })).error);
+check("A cannot upload under B's catalog", !!(await a.sb.storage.from(BUCKET).upload(`${a.id}/${catB.id}/x.png`, png, { contentType: "image/png" })).error);
+check("A cannot upload outside a catalog folder", !!(await a.sb.storage.from(BUCKET).upload(`${a.id}/x.png`, png, { contentType: "image/png" })).error);
+check("non-image files are rejected", !!(await a.sb.storage.from(BUCKET).upload(`${a.id}/${catA.id}/x.txt`, new Blob(["hi"], { type: "text/plain" }), { contentType: "text/plain" })).error);
+check("B cannot list A's folder", ((await b.sb.storage.from(BUCKET).list(`${a.id}/${catA.id}`)).data ?? []).length === 0);
+check("anon cannot list A's folder", ((await anon.storage.from(BUCKET).list(`${a.id}/${catA.id}`)).data ?? []).length === 0);
+check("A lists own folder", ((await a.sb.storage.from(BUCKET).list(`${a.id}/${catA.id}`)).data ?? []).length === 1);
+await b.sb.storage.from(BUCKET).remove([pathA]);
+check("B cannot delete A's image", (await fetch(publicUrl)).status === 200);
+const del = await a.sb.storage.from(BUCKET).remove([pathA]);
+check("A deletes own image", !del.error && del.data?.length === 1);
+
+console.log(failed ?`\n${failed} check(s) failed` : "\nAll RLS checks passed");
 process.exit(failed ? 1 : 0);
