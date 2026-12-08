@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "catalogs": {
                   Row: {
-                    "accent": string,"cover_url": string | null,"created_at": string,"data": NonNullable<Json>,"id": string,"is_template": boolean,"owner_id": string | null,"published": boolean,"slug": string | null,"template_category": string | null,"title": string,"updated_at": string
+                    "accent": string,"cover_url": string | null,"created_at": string,"data": NonNullable<Json>,"id": string,"is_template": boolean,"owner_id": string | null,"published": boolean,"slug": string | null,"stats": Json | null,"template_category": string | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent"?: string,"cover_url"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"is_template"?: boolean,"owner_id"?: string | null,"published"?: boolean,"slug"?: string | null,"template_category"?: string | null,"title"?: string,"updated_at"?: string
+                    "accent"?: string,"cover_url"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"is_template"?: boolean,"owner_id"?: string | null,"published"?: boolean,"slug"?: string | null,"stats"?: never,"template_category"?: string | null,"title"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "accent"?: string,"cover_url"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"is_template"?: boolean,"owner_id"?: string | null,"published"?: boolean,"slug"?: string | null,"template_category"?: string | null,"title"?: string,"updated_at"?: string
+                    "accent"?: string,"cover_url"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"is_template"?: boolean,"owner_id"?: string | null,"published"?: boolean,"slug"?: string | null,"stats"?: never,"template_category"?: string | null,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -39,7 +39,10 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            "get_published_catalog":
+            "catalog_stats":
+{ Args: { "d": Json }; Returns: Json
+                           },
+"get_published_catalog":
 { Args: { "p_slug": string }; Returns: {
               "accent": string,"cover_url": string,"data": Json,"id": string,"title": string,"updated_at": string
             }[]

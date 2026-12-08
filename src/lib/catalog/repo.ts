@@ -4,8 +4,8 @@
 // RLS does the access control; this layer keeps the data valid.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
-import { emptyCatalog, imageSources, normalize, normalizeMeta } from "./normalize.ts";
-import type { CatalogData } from "./types";
+import { emptyCatalog, imageSources, LAYOUTS, normalize, normalizeMeta } from "./normalize.ts";
+import type { CatalogData, Layout } from "./types";
 
 export type Db = SupabaseClient<Database>;
 type Row = Database["public"]["Tables"]["catalogs"]["Row"];
@@ -19,6 +19,18 @@ export const IMAGE_TYPES: Record<string, string> = {
 };
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
+/** Kept by Postgres from `data` (generated column `stats`). */
+export interface CatalogStats {
+  sections: number;
+  pages: number;
+  /** Pages with at least one image. */
+  filled: number;
+  /** First two image URLs. */
+  images: string[];
+  /** Layouts of the first two pages. */
+  layouts: Layout[];
+}
+
 export interface CatalogSummary {
   id: string;
   ownerId: string | null;
@@ -31,6 +43,7 @@ export interface CatalogSummary {
   slug: string | null;
   createdAt: string;
   updatedAt: string;
+  stats: CatalogStats;
 }
 
 export interface Catalog extends CatalogSummary {
@@ -50,7 +63,20 @@ export class RepoError extends Error {
 }
 
 const SUMMARY_COLUMNS =
-  "id, owner_id, title, accent, cover_url, is_template, template_category, published, slug, created_at, updated_at";
+  "id, owner_id, title, accent, cover_url, is_template, template_category, published, slug, created_at, updated_at, stats";
+
+function toStats(value: Json): CatalogStats {
+  const raw = (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, unknown>;
+  const count = (n: unknown) => (typeof n === "number" ? n : 0);
+  const strings = (list: unknown) => (Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : []);
+  return {
+    sections: count(raw.sections),
+    pages: count(raw.pages),
+    filled: count(raw.filled),
+    images: strings(raw.images),
+    layouts: strings(raw.layouts).filter((l): l is Layout => (LAYOUTS as readonly string[]).includes(l)),
+  };
+}
 
 function toSummary(row: Omit<Row, "data">): CatalogSummary {
   return {
@@ -65,6 +91,7 @@ function toSummary(row: Omit<Row, "data">): CatalogSummary {
     slug: row.slug,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    stats: toStats(row.stats),
   };
 }
 

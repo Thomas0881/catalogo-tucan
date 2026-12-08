@@ -69,6 +69,8 @@ test("upload, duplicate with its images, delete cleans storage", async () => {
   assert.ok(second.type === "image" && second.items[0].src === "https://example.com/x.webp");
   assert.equal(copy.coverUrl, first.type === "image" ? first.items[0].src : "");
   assert.equal((await folder(a.id, copy.id)).length, 1);
+  const listed = (await repo.listCatalogs(a.db)).find((c) => c.id === copy.id);
+  assert.deepEqual(listed?.stats, { sections: 1, pages: 1, filled: 1, images: [first.type === "image" ? first.items[0].src : "", "https://example.com/x.webp"], layouts: ["stack"] });
 
   await repo.deleteCatalog(a.db, original.id);
   assert.equal((await folder(a.id, original.id)).length, 0);
@@ -97,6 +99,12 @@ test("templates: system template to catalog, save as template", async () => {
   assert.ok(!(await repo.listCatalogs(b.db)).some((c) => c.id === mine.id), "templates are not listed as catalogs");
   assert.ok(!(await repo.listTemplates(a.db)).some((t) => t.id === mine.id), "user templates are private");
   await admin.from("catalogs").delete().eq("id", system.data.id);
+});
+
+test("system templates are seeded with their stats", async () => {
+  const seeded = (await repo.listTemplates(a.db)).filter((t) => t.ownerId === null);
+  assert.ok(seeded.length >= 4);
+  assert.ok(seeded.every((t) => t.stats.pages > 0 && t.stats.layouts.length === 2 && t.templateCategory));
 });
 
 test("publish keeps one slug; the viewer reads it without a session", async () => {
