@@ -15,7 +15,7 @@ Se migra a **Next.js 16 (App Router, TypeScript, `src/`) + Supabase** (Postgres,
 - Estilos: CSS Modules + variables globales (sin Tailwind). Cache Components desactivado.
 - Tokens del .pen en `src/app/globals.css` (`--bg`, `--surface`, `--text`, `--muted`, `--accent`, `--glass*`…, por `[data-theme]`). Fuentes `--font-ui` (Inter) y `--font-brand` (Inter Tight). El tema se guarda en `localStorage` (`tucan-theme`) y un script inline en `layout.tsx` lo aplica antes del primer pintado (`src/lib/theme.ts`, `ThemeToggle`).
 - Logo: `src/components/brand/Logo.tsx` (tamaños `s`/`m`/`l`, que son los componentes «Logo Tucán» del .pen).
-- Env: copiar `.env.example` a `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Proyecto en la nube: ref `pfhglqbfbwiblxkjijzj`.
+- Env: copiar `.env.example` a `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Proyecto en la nube: ref `pfhglqbfbwiblxkjijzj`, ya vinculado con la CLI. Para subir migraciones: `npx supabase db push --remote --dry-run` y luego sin `--dry-run`. Sin `--remote` el comando apunta al stack local.
 - Base de datos (`supabase/migrations/`): `profiles` (un trigger la crea al registrarse) y `catalogs`. El árbol del catálogo va en `data` (jsonb, mismo formato que `normalize`). Una plantilla es `is_template = true`; si no tiene dueño (`owner_id` null) es del sistema y la lee cualquier usuario con sesión. RLS: cada usuario solo accede a lo suyo. El visor público lee con la RPC `get_published_catalog(slug)`: no hay lectura anónima directa de la tabla.
 - `next dev` regenera `AGENTS.md`. Esta versión de Next trae cambios: consultar `node_modules/next/dist/docs/` antes de escribir código de Next.
 
