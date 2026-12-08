@@ -11,11 +11,12 @@ Catálogo/revista web ("Separata Economía") con editor integrado en el navegado
 Se migra a **Next.js 16 (App Router, TypeScript, `src/`) + Supabase** (Postgres, Auth, Storage), con el rediseño hecho en pen.dev (`C:/Users/gthom/Downloads/TUCAN/untitled.pen`, que se lee con el MCP `pencil`). Las tareas y fases están en HOT, proyecto «CATALOGO TUCAN» (hitos F0–F6).
 
 - La app vanilla original vive en `legacy/` como referencia hasta terminar (ESLint la ignora). Las secciones «Ejecutar `legacy/`» y «Arquitectura» describen esa versión.
-- Comandos: `npm run dev`, `npm run build`, `npm run lint`. Sin tests todavía.
+- Comandos: `npm run dev`, `npm run build`, `npm run lint`. Supabase local (requiere Docker Desktop abierto): `npm run db:start`, `npm run db:reset` (reaplica las migraciones) y `npm run test:rls` (prueba las reglas RLS contra el stack local).
 - Estilos: CSS Modules + variables globales (sin Tailwind). Cache Components desactivado.
 - Tokens del .pen en `src/app/globals.css` (`--bg`, `--surface`, `--text`, `--muted`, `--accent`, `--glass*`…, por `[data-theme]`). Fuentes `--font-ui` (Inter) y `--font-brand` (Inter Tight). El tema se guarda en `localStorage` (`tucan-theme`) y un script inline en `layout.tsx` lo aplica antes del primer pintado (`src/lib/theme.ts`, `ThemeToggle`).
 - Logo: `src/components/brand/Logo.tsx` (tamaños `s`/`m`/`l`, que son los componentes «Logo Tucán» del .pen).
-- Env: copiar `.env.example` a `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+- Env: copiar `.env.example` a `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Proyecto en la nube: ref `pfhglqbfbwiblxkjijzj`.
+- Base de datos (`supabase/migrations/`): `profiles` (un trigger la crea al registrarse) y `catalogs`. El árbol del catálogo va en `data` (jsonb, mismo formato que `normalize`). Una plantilla es `is_template = true`; si no tiene dueño (`owner_id` null) es del sistema y la lee cualquier usuario con sesión. RLS: cada usuario solo accede a lo suyo. El visor público lee con la RPC `get_published_catalog(slug)`: no hay lectura anónima directa de la tabla.
 - `next dev` regenera `AGENTS.md`. Esta versión de Next trae cambios: consultar `node_modules/next/dist/docs/` antes de escribir código de Next.
 
 ## Git
