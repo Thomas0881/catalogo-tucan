@@ -31,7 +31,8 @@ export function ContinueCard({ catalog, onCreate, creating }: { catalog?: Catalo
 
   const { stats } = catalog;
   const percent = stats.pages ? Math.round((stats.filled / stats.pages) * 100) : 0;
-  const spread = [0, 1].map((i) => ({ image: stats.images[i], layout: stats.layouts[i] }));
+  const pageCount = Math.max(1, Math.min(2, stats.pages));
+  const spread = Array.from({ length: pageCount }, (_, i) => ({ image: stats.images[i], layout: stats.layouts[i] }));
 
   return (
     <section className={styles.continueCard} aria-labelledby="continue-title">
