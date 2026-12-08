@@ -19,13 +19,16 @@ const MESSAGES: Record<string, string> = {
   email_exists: "Ya existe una cuenta con ese correo.",
   weak_password: `La contraseña es muy débil. Usa al menos ${MIN_PASSWORD} caracteres.`,
   same_password: "La nueva contraseña debe ser distinta de la anterior.",
-  email_address_invalid: "Ese correo no es válido.",
+  email_address_invalid: "Ese correo no es válido o su dominio no recibe correos. Usa una dirección real.",
+  // Supabase's built-in mailer only sends to the project's team until custom SMTP is set up.
+  email_address_not_authorized: "Por ahora no podemos enviar correos a esa dirección. Inténtalo más tarde.",
   over_email_send_rate_limit: "Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.",
   over_request_rate_limit: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
   signup_disabled: "El registro está desactivado.",
 };
 
 function describe(error: AuthError): string {
+  if (!error.code || !MESSAGES[error.code]) console.error("[auth]", error.code, error.message);
   return (error.code && MESSAGES[error.code]) || "No se pudo completar. Inténtalo de nuevo.";
 }
 
