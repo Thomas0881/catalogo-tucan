@@ -4,6 +4,7 @@ import type { AuthError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { HOME, safeNext } from "@/lib/auth/routes";
+import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; message?: string; email?: string; name?: string };
@@ -35,6 +36,34 @@ async function siteUrl(path: string) {
   const h = await headers();
   const origin = process.env.NEXT_PUBLIC_SITE_URL || h.get("origin") || `http://${h.get("host")}`;
   return new URL(path, origin).toString();
+}
+
+// Whether the Google provider is switched on in Supabase. Without this check an
+// unconfigured provider sends the user to a raw JSON error page.
+async function googleEnabled(): Promise<boolean> {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: SUPABASE_KEY },
+      next: { revalidate: 60 },
+    });
+    const settings = (await res.json()) as { external?: Record<string, boolean> };
+    return Boolean(settings.external?.google);
+  } catch {
+    return false;
+  }
+}
+
+export async function signInWithGoogle(_prev: AuthState, form: FormData): Promise<AuthState> {
+  if (!(await googleEnabled())) return { error: "El acceso con Google todavía no está disponible." };
+
+  const next = safeNext(form.get("next"));
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: await siteUrl(`/auth/confirm?next=${encodeURIComponent(next)}`) },
+  });
+  if (error || !data.url) return { error: "No se pudo conectar con Google. Inténtalo de nuevo." };
+  redirect(data.url);
 }
 
 export async function signIn(_prev: AuthState, form: FormData): Promise<AuthState> {

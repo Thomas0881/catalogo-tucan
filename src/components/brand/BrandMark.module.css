@@ -1,0 +1,21 @@
+.mark {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+  font-family: var(--font-brand);
+  white-space: nowrap;
+}
+
+.m {
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.l {
+  gap: 14px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
