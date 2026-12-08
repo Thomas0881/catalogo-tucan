@@ -1,13 +1,15 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
+import { IconButton } from "@/components/ui/IconButton";
 import { readTheme, THEME_KEY, type Theme } from "@/lib/theme";
 
 function applyTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
 }
 
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({ className, size = 36, variant = "plain" }: { className?: string; size?: number; variant?: "glass" | "plain" }) {
   const [theme, setTheme] = useState<Theme>("light");
 
   // The inline script already set the attribute; this syncs React state and
@@ -30,13 +32,14 @@ export function ThemeToggle({ className }: { className?: string }) {
   }
 
   return (
-    <button
-      type="button"
+    <IconButton
+      label={theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
       className={className}
+      size={size}
+      variant={variant}
       onClick={toggle}
-      aria-label={theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
     >
-      {theme === "dark" ? "☀" : "☾"}
-    </button>
+      {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+    </IconButton>
   );
 }

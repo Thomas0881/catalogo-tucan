@@ -101,5 +101,6 @@ check("B cannot delete A's image", (await fetch(publicUrl)).status === 200);
 const del = await a.sb.storage.from(BUCKET).remove([pathA]);
 check("A deletes own image", !del.error && del.data?.length === 1);
 
+await admin.from("catalogs").delete().eq("id", tpl.data.id);
 console.log(failed ?`\n${failed} check(s) failed` : "\nAll RLS checks passed");
 process.exit(failed ? 1 : 0);
