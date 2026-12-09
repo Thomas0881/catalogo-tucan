@@ -139,11 +139,15 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
 
   // ── Leaving ──
 
-  const leave = useCallback(async () => {
-    await state.flush();
-    router.push("/inicio");
-    router.refresh();
-  }, [router, state]);
+  // Saves first, then goes to `href` in the same tab.
+  const leave = useCallback(
+    async (href = "/inicio") => {
+      await state.flush();
+      router.push(href);
+      router.refresh();
+    },
+    [router, state],
+  );
 
   // ── Keyboard ──
 
@@ -209,7 +213,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
     { label: "Renombrar catálogo", icon: <PenLine size={15} />, onSelect: () => setDialog({ kind: "rename" }) },
     ...(meta.published && meta.slug
       ? [
-          { label: "Ver como lector", icon: <Eye size={15} />, onSelect: () => window.open(`/c/${meta.slug}`, "_blank", "noopener") },
+          { label: "Ver como lector", icon: <Eye size={15} />, onSelect: () => void leave(`/c/${meta.slug}`) },
           { label: "Despublicar", icon: <GlobeLock size={15} />, onSelect: () => void togglePublished() },
         ]
       : [{ label: "Publicar", icon: <Globe size={15} />, onSelect: () => void togglePublished() }]),
