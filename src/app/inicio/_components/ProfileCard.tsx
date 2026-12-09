@@ -10,7 +10,10 @@ import styles from "./home.module.css";
 export function ProfileCard({ user, catalogs }: { user: HomeUser; catalogs: CatalogSummary[] }) {
   const stats = [
     { label: "Catálogos", value: catalogs.length },
-    { label: "Páginas", value: catalogs.reduce((sum, c) => sum + c.stats.pages, 0) },
+    {
+      label: "Páginas",
+      value: catalogs.reduce((sum, c) => sum + c.stats.pages, 0),
+    },
     { label: "Publicados", value: catalogs.filter((c) => c.published).length },
   ];
   return (

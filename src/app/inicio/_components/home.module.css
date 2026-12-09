@@ -221,6 +221,8 @@
 .spread {
   flex: none;
   display: flex;
+  border-radius: 12px;
+  overflow: hidden;
   box-shadow: 0 12px 30px #00000080;
 }
 
@@ -560,16 +562,11 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #999999;
-}
-
-.statusLive {
-  background: #0a0a0acc;
-  color: #ffffff;
+  background: var(--status-draft);
 }
 
 .statusLive .statusDot {
-  background: #ffffff;
+  background: var(--status-live);
 }
 
 .info {

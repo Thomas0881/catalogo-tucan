@@ -2,7 +2,6 @@
 
 import { ArrowUpRight, BookOpen, Eye, House, LayoutTemplate, Loader2, LogOut, Moon, Plus, Search, Sun } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { LayoutThumb } from "@/components/catalog/LayoutThumb";
@@ -15,6 +14,7 @@ import { cx } from "@/lib/cx";
 import { formatShortDay } from "./format";
 import type { HomeUser } from "./HomeView";
 import styles from "./home.module.css";
+import { SectionLink, type HomeSection } from "./sections";
 
 // «Inicio · Compartido Phone» (ohebs) of the .pen. These pieces only show on a
 // phone (≤768px); the catalog and template sections below are shared with desktop.
@@ -42,8 +42,18 @@ export function PhoneHeader({ user }: { user: HomeUser }) {
             </span>
           }
           items={[
-            { label: theme === "dark" ? "Tema claro" : "Tema oscuro", icon: theme === "dark" ? <Sun size={15} /> : <Moon size={15} />, onSelect: toggle },
-            { label: "Cerrar sesión", icon: <LogOut size={15} />, onSelect: () => void signOut(), tone: "danger", separated: true },
+            {
+              label: theme === "dark" ? "Tema claro" : "Tema oscuro",
+              icon: theme === "dark" ? <Sun size={15} /> : <Moon size={15} />,
+              onSelect: toggle,
+            },
+            {
+              label: "Cerrar sesión",
+              icon: <LogOut size={15} />,
+              onSelect: () => void signOut(),
+              tone: "danger",
+              separated: true,
+            },
           ]}
         />
       </div>
@@ -119,7 +129,7 @@ export function PhoneRecents({ catalogs, onPick }: { catalogs: CatalogSummary[];
     <section className={styles.recents} aria-labelledby="recientes">
       <div className={styles.recentsHead}>
         <h2 id="recientes">Recientes</h2>
-        <a href="#catalogos">Ver todo</a>
+        <SectionLink section="catalogos">Ver todo</SectionLink>
       </div>
       <div className={styles.recentRow}>
         {catalogs.map((catalog) => {
@@ -144,21 +154,22 @@ export function PhoneRecents({ catalogs, onPick }: { catalogs: CatalogSummary[];
   );
 }
 
-type Tab = "inicio" | "catalogos" | "plantillas";
-
 /** «Tab Bar»: sections, new catalog in the middle and search. */
-export function PhoneTabBar({ onCreate, creating, onSearch }: { onCreate: () => void; creating: boolean; onSearch: () => void }) {
-  const active = useActiveSection();
-  const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
+export function PhoneTabBar({ active, onCreate, creating, onSearch }: { active: HomeSection; onCreate: () => void; creating: boolean; onSearch: () => void }) {
+  const tabs: { id: HomeSection; label: string; icon: React.ReactNode }[] = [
     { id: "inicio", label: "Inicio", icon: <House size={21} /> },
     { id: "catalogos", label: "Catálogos", icon: <BookOpen size={21} /> },
-    { id: "plantillas", label: "Plantillas", icon: <LayoutTemplate size={21} /> },
+    {
+      id: "plantillas",
+      label: "Plantillas",
+      icon: <LayoutTemplate size={21} />,
+    },
   ];
   const tab = (t: (typeof tabs)[number]) => (
-    <a key={t.id} href={`#${t.id}`} className={cx(styles.tab, active === t.id && styles.tabActive)} aria-current={active === t.id ? "location" : undefined}>
+    <SectionLink key={t.id} section={t.id} className={cx(styles.tab, active === t.id && styles.tabActive)} aria-current={active === t.id ? "page" : undefined}>
       {t.icon}
       <span>{t.label}</span>
-    </a>
+    </SectionLink>
   );
 
   return (
@@ -175,24 +186,4 @@ export function PhoneTabBar({ onCreate, creating, onSearch }: { onCreate: () => 
       </button>
     </nav>
   );
-}
-
-/** The section under the top third of the screen, for the active tab. */
-function useActiveSection(): Tab {
-  const [active, setActive] = useState<Tab>("inicio");
-  useEffect(() => {
-    const update = () => {
-      const line = window.innerHeight / 3;
-      let current: Tab = "inicio";
-      for (const id of ["catalogos", "plantillas"] as const) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < line) current = id;
-      }
-      setActive(current);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-  return active;
 }

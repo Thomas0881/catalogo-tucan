@@ -22,14 +22,40 @@ export function CatalogCard({ catalog, view, onCommand }: Props) {
   const router = useRouter();
   const run = (command: CatalogCommand) => () => onCommand(command, catalog);
   const items: MenuItem[] = [
-    { label: "Renombrar", icon: <PenLine size={15} />, onSelect: run("rename") },
+    {
+      label: "Renombrar",
+      icon: <PenLine size={15} />,
+      onSelect: run("rename"),
+    },
     { label: "Duplicar", icon: <Copy size={15} />, onSelect: run("duplicate") },
     catalog.published
-      ? { label: "Despublicar", icon: <GlobeLock size={15} />, onSelect: run("unpublish") }
-      : { label: "Publicar", icon: <Globe size={15} />, onSelect: run("publish") },
-    { label: catalog.published ? "Ver como lector" : "Vista previa", icon: <Eye size={15} />, onSelect: () => router.push(readerHref(catalog)) },
-    { label: "Guardar como plantilla", icon: <LayoutTemplate size={15} />, onSelect: run("template") },
-    { label: "Eliminar", icon: <Trash2 size={15} />, onSelect: run("delete"), tone: "danger", separated: true },
+      ? {
+          label: "Despublicar",
+          icon: <GlobeLock size={15} />,
+          onSelect: run("unpublish"),
+        }
+      : {
+          label: "Publicar",
+          icon: <Globe size={15} />,
+          onSelect: run("publish"),
+        },
+    {
+      label: catalog.published ? "Ver como lector" : "Vista previa",
+      icon: <Eye size={15} />,
+      onSelect: () => router.push(readerHref(catalog)),
+    },
+    {
+      label: "Guardar como plantilla",
+      icon: <LayoutTemplate size={15} />,
+      onSelect: run("template"),
+    },
+    {
+      label: "Eliminar",
+      icon: <Trash2 size={15} />,
+      onSelect: run("delete"),
+      tone: "danger",
+      separated: true,
+    },
   ];
 
   return (
@@ -39,9 +65,7 @@ export function CatalogCard({ catalog, view, onCommand }: Props) {
           // eslint-disable-next-line @next/next/no-img-element -- Storage URLs from any project
           <img src={cover} alt="" className={styles.coverImage} loading="lazy" />
         ) : (
-          <span className={styles.coverEmpty}>
-            {catalog.stats.layouts.length ? <LayoutThumb layout={catalog.stats.layouts[0]} className={styles.coverThumb} /> : <BookOpen size={28} />}
-          </span>
+          <span className={styles.coverEmpty}>{catalog.stats.layouts.length ? <LayoutThumb layout={catalog.stats.layouts[0]} className={styles.coverThumb} /> : <BookOpen size={28} />}</span>
         )}
         <span className={cx(styles.status, catalog.published && styles.statusLive)}>
           <span className={styles.statusDot} />

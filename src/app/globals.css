@@ -56,6 +56,9 @@
   /* next/font sets --font-inter and --font-inter-tight on <html>. */
   --font-ui: var(--font-inter), system-ui, sans-serif;
   --font-brand: var(--font-inter-tight), var(--font-ui);
+  /* Catalog status pills (same in both themes: they sit over photos). */
+  --status-live: #16a34a;
+  --status-draft: #ea580c;
 }
 
 *,

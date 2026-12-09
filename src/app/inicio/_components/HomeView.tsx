@@ -23,11 +23,24 @@ import { ProfileCard } from "./ProfileCard";
 import { Sidebar } from "./Sidebar";
 import { BlankTemplateCard, TemplateCard } from "./TemplateCard";
 import styles from "./home.module.css";
+import { SectionLink, useHomeSection } from "./sections";
 
-export type HomeUser = { id: string; name: string; email: string; avatarUrl: string | null };
+export type HomeUser = {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+};
 
-type Props = { user: HomeUser; catalogs: CatalogSummary[]; templates: CatalogSummary[] };
-type DialogState = { kind: "rename" | "delete" | "template"; catalog: CatalogSummary } | null;
+type Props = {
+  user: HomeUser;
+  catalogs: CatalogSummary[];
+  templates: CatalogSummary[];
+};
+type DialogState = {
+  kind: "rename" | "delete" | "template";
+  catalog: CatalogSummary;
+} | null;
 
 const PREVIEW_COUNT = 8;
 const MINE = "__mine";
@@ -36,14 +49,14 @@ const ALL = "__all";
 const noop = () => () => {};
 const shortcutLabel = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K");
 
-const matches = (catalog: CatalogSummary, query: string) =>
-  catalog.title.toLocaleLowerCase("es").includes(query) || (catalog.templateCategory ?? "").toLocaleLowerCase("es").includes(query);
+const matches = (catalog: CatalogSummary, query: string) => catalog.title.toLocaleLowerCase("es").includes(query) || (catalog.templateCategory ?? "").toLocaleLowerCase("es").includes(query);
 
 export function HomeView({ user, catalogs, templates }: Props) {
   const router = useRouter();
+  const section = useHomeSection();
+  const home = section === "inicio";
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [showAll, setShowAll] = useState(false);
   const [filter, setFilter] = useState(ALL);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [error, setError] = useState("");
@@ -68,17 +81,21 @@ export function HomeView({ user, catalogs, templates }: Props) {
 
   const term = query.trim().toLocaleLowerCase("es");
   const foundCatalogs = term ? catalogs.filter((c) => matches(c, term)) : catalogs;
-  const visibleCatalogs = showAll || term ? foundCatalogs : foundCatalogs.slice(0, PREVIEW_COUNT);
+  const visibleCatalogs = section !== "inicio" || term ? foundCatalogs : foundCatalogs.slice(0, PREVIEW_COUNT);
 
   const categories = useMemo(
-    () => [...new Set(templates.filter((t) => !t.ownerId).map((t) => t.templateCategory).filter((c): c is string => !!c))].sort((a, b) => a.localeCompare(b, "es")),
+    () =>
+      [
+        ...new Set(
+          templates
+            .filter((t) => !t.ownerId)
+            .map((t) => t.templateCategory)
+            .filter((c): c is string => !!c),
+        ),
+      ].sort((a, b) => a.localeCompare(b, "es")),
     [templates],
   );
-  const chips = [
-    { value: ALL, label: "Todas" },
-    ...(templates.some((t) => t.ownerId) ? [{ value: MINE, label: "Mis plantillas" }] : []),
-    ...categories.map((c) => ({ value: c, label: c })),
-  ];
+  const chips = [{ value: ALL, label: "Todas" }, ...(templates.some((t) => t.ownerId) ? [{ value: MINE, label: "Mis plantillas" }] : []), ...categories.map((c) => ({ value: c, label: c }))];
   const activeFilter = chips.some((chip) => chip.value === filter) ? filter : ALL;
   const visibleTemplates = templates
     .filter((t) => (activeFilter === ALL ? true : activeFilter === MINE ? !!t.ownerId : t.templateCategory === activeFilter && !t.ownerId))
@@ -115,13 +132,15 @@ export function HomeView({ user, catalogs, templates }: Props) {
   return (
     <div className={styles.screen}>
       <LiquidBackground veil={0.55} />
-      <Sidebar user={user} catalogCount={catalogs.length} templateCount={templates.length} onCreate={create} creating={busy === "create"} />
+      <Sidebar user={user} catalogCount={catalogs.length} templateCount={templates.length} onCreate={create} creating={busy === "create"} section={section} />
 
       <main className={styles.main} id="inicio">
         <PhoneHeader user={user} />
         <header className={styles.topBar}>
           <div className={styles.greeting}>
-            <p className={styles.date} suppressHydrationWarning>{formatToday()}</p>
+            <p className={styles.date} suppressHydrationWarning>
+              {formatToday()}
+            </p>
             <h1 className={styles.hello}>Hola, {user.name.split(" ")[0]}</h1>
           </div>
           <label className={styles.search}>
@@ -146,81 +165,99 @@ export function HomeView({ user, catalogs, templates }: Props) {
           </Alert>
         )}
 
-        {!term && (
+        {home && !term && (
           <div className={styles.phoneOnly}>
             <PhoneContinue catalog={catalogs[0]} onCreate={create} creating={busy === "create"} onPick={setPicked} />
             <PhoneRecents catalogs={catalogs.slice(1, 9)} onPick={setPicked} />
           </div>
         )}
 
-        <div className={styles.heroRow}>
-          <ContinueCard catalog={catalogs[0]} onCreate={create} creating={busy === "create"} />
-          <ProfileCard user={user} catalogs={catalogs} />
-        </div>
+        {home && (
+          <div className={styles.heroRow}>
+            <ContinueCard catalog={catalogs[0]} onCreate={create} creating={busy === "create"} />
+            <ProfileCard user={user} catalogs={catalogs} />
+          </div>
+        )}
 
-        <section aria-labelledby="catalogos" className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <div>
-              <h2 id="catalogos" className={styles.sectionTitle}>Mis catálogos</h2>
-              <p className={styles.sectionSub}>
-                {term ? `${plural(foundCatalogs.length, "resultado", "resultados")} para «${query.trim()}»` : `${plural(catalogs.length, "catálogo", "catálogos")} · ordenados por última edición`}
-              </p>
+        {section !== "plantillas" && (
+          <section aria-labelledby="catalogos" className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <h2 id="catalogos" className={styles.sectionTitle}>
+                  Mis catálogos
+                </h2>
+                <p className={styles.sectionSub}>
+                  {term ? `${plural(foundCatalogs.length, "resultado", "resultados")} para «${query.trim()}»` : `${plural(catalogs.length, "catálogo", "catálogos")} · ordenados por última edición`}
+                </p>
+              </div>
+              <div className={styles.tools}>
+                <div className={styles.viewToggle} role="group" aria-label="Vista">
+                  {(["grid", "list"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={view === mode}
+                      aria-label={mode === "grid" ? "Cuadrícula" : "Lista"}
+                      className={cx(styles.viewButton, view === mode && styles.viewActive)}
+                      onClick={() => setView(mode)}
+                    >
+                      {mode === "grid" ? <LayoutGrid size={14} /> : <List size={14} />}
+                    </button>
+                  ))}
+                </div>
+                {home && !term && catalogs.length > PREVIEW_COUNT && (
+                  <SectionLink section="catalogos" className={styles.seeAll}>
+                    Ver todos
+                    <ArrowRight size={14} />
+                  </SectionLink>
+                )}
+              </div>
             </div>
-            <div className={styles.tools}>
-              <div className={styles.viewToggle} role="group" aria-label="Vista">
-                {(["grid", "list"] as const).map((mode) => (
-                  <button key={mode} type="button" aria-pressed={view === mode} aria-label={mode === "grid" ? "Cuadrícula" : "Lista"} className={cx(styles.viewButton, view === mode && styles.viewActive)} onClick={() => setView(mode)}>
-                    {mode === "grid" ? <LayoutGrid size={14} /> : <List size={14} />}
-                  </button>
+
+            {visibleCatalogs.length ? (
+              <div className={view === "grid" ? styles.catalogGrid : styles.catalogList}>
+                {visibleCatalogs.map((catalog) => (
+                  <CatalogCard key={catalog.id} catalog={catalog} view={view} onCommand={onCommand} />
                 ))}
               </div>
-              {!term && catalogs.length > PREVIEW_COUNT && (
-                <button type="button" className={styles.seeAll} onClick={() => setShowAll((value) => !value)}>
-                  {showAll ? "Ver menos" : "Ver todos"}
-                  <ArrowRight size={14} />
-                </button>
-              )}
-            </div>
-          </div>
+            ) : (
+              <GlassPanel strength="panel" radius={24} className={styles.empty}>
+                <p className={styles.emptyTitle}>{term ? "Ningún catálogo coincide" : "Todavía no tienes catálogos"}</p>
+                <p className={styles.emptyText}>{term ? "Prueba con otro nombre." : "Crea uno en blanco o parte de una plantilla."}</p>
+                {!term && (
+                  <Button size="sm" onClick={create} loading={busy === "create"}>
+                    Nuevo catálogo
+                  </Button>
+                )}
+              </GlassPanel>
+            )}
+          </section>
+        )}
 
-          {visibleCatalogs.length ? (
-            <div className={view === "grid" ? styles.catalogGrid : styles.catalogList}>
-              {visibleCatalogs.map((catalog) => (
-                <CatalogCard key={catalog.id} catalog={catalog} view={view} onCommand={onCommand} />
+        {section !== "catalogos" && (
+          <section aria-labelledby="plantillas" className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <h2 id="plantillas" className={styles.sectionTitle}>
+                  Plantillas
+                </h2>
+                <p className={styles.sectionSub}>Empieza desde una base y personalízala</p>
+              </div>
+              {chips.length > 1 && <ChipGroup label="Filtrar plantillas" items={chips} value={activeFilter} onChange={setFilter} />}
+            </div>
+            <div className={styles.templateGrid}>
+              {visibleTemplates.map((template) => (
+                <TemplateCard key={template.id} template={template} mine={template.ownerId === user.id} busy={busy === template.id} onUse={applyTemplate} onCommand={onCommand} />
               ))}
+              {!term && <BlankTemplateCard onCreate={create} busy={busy === "create"} />}
             </div>
-          ) : (
-            <GlassPanel strength="panel" radius={24} className={styles.empty}>
-              <p className={styles.emptyTitle}>{term ? "Ningún catálogo coincide" : "Todavía no tienes catálogos"}</p>
-              <p className={styles.emptyText}>{term ? "Prueba con otro nombre." : "Crea uno en blanco o parte de una plantilla."}</p>
-              {!term && (
-                <Button size="sm" onClick={create} loading={busy === "create"}>
-                  Nuevo catálogo
-                </Button>
-              )}
-            </GlassPanel>
-          )}
-        </section>
-
-        <section aria-labelledby="plantillas" className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <div>
-              <h2 id="plantillas" className={styles.sectionTitle}>Plantillas</h2>
-              <p className={styles.sectionSub}>Empieza desde una base y personalízala</p>
-            </div>
-            {chips.length > 1 && <ChipGroup label="Filtrar plantillas" items={chips} value={activeFilter} onChange={setFilter} />}
-          </div>
-          <div className={styles.templateGrid}>
-            {visibleTemplates.map((template) => (
-              <TemplateCard key={template.id} template={template} mine={template.ownerId === user.id} busy={busy === template.id} onUse={applyTemplate} onCommand={onCommand} />
-            ))}
-            {!term && <BlankTemplateCard onCreate={create} busy={busy === "create"} />}
-          </div>
-          {term && !visibleTemplates.length && <p className={styles.sectionSub}>Ninguna plantilla coincide.</p>}
-        </section>
+            {term && !visibleTemplates.length && <p className={styles.sectionSub}>Ninguna plantilla coincide.</p>}
+          </section>
+        )}
       </main>
 
       <PhoneTabBar
+        active={section}
         onCreate={create}
         creating={busy === "create"}
         onSearch={() => {
@@ -237,7 +274,12 @@ export function HomeView({ user, catalogs, templates }: Props) {
         choices={
           picked
             ? [
-                { title: "Editar", detail: "Abre el catálogo en el editor", icon: <PenLine size={18} />, onSelect: () => openEditor(picked.id) },
+                {
+                  title: "Editar",
+                  detail: "Abre el catálogo en el editor",
+                  icon: <PenLine size={18} />,
+                  onSelect: () => openEditor(picked.id),
+                },
                 {
                   title: "Ver como lector",
                   detail: picked.published ? "Así lo ven tus lectores" : "No publicado · vista previa solo para ti",
@@ -269,7 +311,14 @@ export function HomeView({ user, catalogs, templates }: Props) {
         icon={<LayoutTemplate size={24} />}
         confirmLabel="Guardar plantilla"
         loading={dialogBusy}
-        onConfirm={() => dialog && run(dialog.catalog.id, () => actions.saveAsTemplateAction(dialog.catalog.id, field("category").trim() || null, field("template-title")), () => setFilter(MINE))}
+        onConfirm={() =>
+          dialog &&
+          run(
+            dialog.catalog.id,
+            () => actions.saveAsTemplateAction(dialog.catalog.id, field("category").trim() || null, field("template-title")),
+            () => setFilter(MINE),
+          )
+        }
       >
         {dialog?.kind === "template" && (
           <div className={styles.dialogFields}>
@@ -289,7 +338,11 @@ export function HomeView({ user, catalogs, templates }: Props) {
         onClose={closeDialog}
         tone="danger"
         title={`¿Eliminar «${dialog?.catalog.title ?? ""}»?`}
-        message={dialog?.catalog.isTemplate ? "Se borrará la plantilla con todas sus imágenes. No se puede deshacer." : "Se borrarán sus páginas, sus imágenes y sus enlaces de productos. No se puede deshacer."}
+        message={
+          dialog?.catalog.isTemplate
+            ? "Se borrará la plantilla con todas sus imágenes. No se puede deshacer."
+            : "Se borrarán sus páginas, sus imágenes y sus enlaces de productos. No se puede deshacer."
+        }
         icon={<Trash2 size={24} />}
         confirmLabel="Eliminar"
         confirmIcon={<Trash2 size={15} />}

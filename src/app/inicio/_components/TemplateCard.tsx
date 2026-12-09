@@ -43,16 +43,24 @@ export function TemplateCard({ template, mine, busy, onUse, onCommand }: Props) 
               label={`Opciones de ${template.title}`}
               trigger={<Ellipsis size={15} />}
               items={[
-                { label: "Renombrar", icon: <PenLine size={15} />, onSelect: () => onCommand("rename", template) },
-                { label: "Eliminar", icon: <Trash2 size={15} />, onSelect: () => onCommand("delete", template), tone: "danger", separated: true },
+                {
+                  label: "Renombrar",
+                  icon: <PenLine size={15} />,
+                  onSelect: () => onCommand("rename", template),
+                },
+                {
+                  label: "Eliminar",
+                  icon: <Trash2 size={15} />,
+                  onSelect: () => onCommand("delete", template),
+                  tone: "danger",
+                  separated: true,
+                },
               ]}
               className={styles.templateMenu}
             />
           )}
         </div>
-        <p className={styles.templateMeta}>
-          {mine ? `Mía · ${formatDay(template.createdAt)}` : `${template.templateCategory ?? "General"} · ${plural(template.stats.pages, "pág.", "págs.")}`}
-        </p>
+        <p className={styles.templateMeta}>{mine ? `Mía · ${formatDay(template.createdAt)}` : `${template.templateCategory ?? "General"} · ${plural(template.stats.pages, "pág.", "págs.")}`}</p>
       </div>
     </article>
   );

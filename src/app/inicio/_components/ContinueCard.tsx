@@ -17,7 +17,9 @@ export function ContinueCard({ catalog, onCreate, creating }: { catalog?: Catalo
             EMPIEZA AQUÍ
           </span>
           <div>
-            <h2 id="continue-title" className={styles.continueTitle}>Crea tu primer catálogo</h2>
+            <h2 id="continue-title" className={styles.continueTitle}>
+              Crea tu primer catálogo
+            </h2>
             <p className={styles.continueMeta}>Parte de cero o elige una plantilla de abajo.</p>
           </div>
           <div className={styles.continueActions}>
@@ -33,7 +35,10 @@ export function ContinueCard({ catalog, onCreate, creating }: { catalog?: Catalo
   const { stats } = catalog;
   const percent = stats.pages ? Math.round((stats.filled / stats.pages) * 100) : 0;
   const pageCount = Math.max(1, Math.min(2, stats.pages));
-  const spread = Array.from({ length: pageCount }, (_, i) => ({ image: stats.images[i], layout: stats.layouts[i] }));
+  const spread = Array.from({ length: pageCount }, (_, i) => ({
+    image: stats.images[i],
+    layout: stats.layouts[i],
+  }));
 
   return (
     <section className={styles.continueCard} aria-labelledby="continue-title">
@@ -53,14 +58,18 @@ export function ContinueCard({ catalog, onCreate, creating }: { catalog?: Catalo
           CONTINUAR EDITANDO
         </span>
         <div>
-          <h2 id="continue-title" className={styles.continueTitle}>{catalog.title}</h2>
+          <h2 id="continue-title" className={styles.continueTitle}>
+            {catalog.title}
+          </h2>
           <p className={styles.continueMeta} suppressHydrationWarning>
             Editado {formatAgo(catalog.updatedAt)} · {plural(stats.sections, "sección", "secciones")} · {plural(stats.pages, "página", "páginas")}
           </p>
         </div>
         <div className={styles.progress}>
           <div className={styles.progressRow}>
-            <span>{stats.filled} de {plural(stats.pages, "página", "páginas")} con imagen</span>
+            <span>
+              {stats.filled} de {plural(stats.pages, "página", "páginas")} con imagen
+            </span>
             <strong>{percent}%</strong>
           </div>
           <div className={styles.progressTrack} role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Páginas con imagen">

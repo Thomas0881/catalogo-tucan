@@ -7,6 +7,7 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { cx } from "@/lib/cx";
 import type { HomeUser } from "./HomeView";
 import styles from "./home.module.css";
+import { SectionLink, type HomeSection } from "./sections";
 
 type Props = {
   user: HomeUser;
@@ -14,13 +15,29 @@ type Props = {
   templateCount: number;
   onCreate: () => void;
   creating: boolean;
+  section: HomeSection;
 };
 
-export function Sidebar({ user, catalogCount, templateCount, onCreate, creating }: Props) {
-  const nav = [
-    { href: "#inicio", label: "Inicio", icon: <House size={17} />, active: true },
-    { href: "#catalogos", label: "Mis catálogos", icon: <BookOpen size={17} />, badge: catalogCount },
-    { href: "#plantillas", label: "Plantillas", icon: <LayoutTemplate size={17} />, badge: templateCount },
+export function Sidebar({ user, catalogCount, templateCount, onCreate, creating, section }: Props) {
+  const nav: {
+    id: HomeSection;
+    label: string;
+    icon: React.ReactNode;
+    badge?: number;
+  }[] = [
+    { id: "inicio", label: "Inicio", icon: <House size={17} /> },
+    {
+      id: "catalogos",
+      label: "Mis catálogos",
+      icon: <BookOpen size={17} />,
+      badge: catalogCount,
+    },
+    {
+      id: "plantillas",
+      label: "Plantillas",
+      icon: <LayoutTemplate size={17} />,
+      badge: templateCount,
+    },
   ];
   return (
     <GlassPanel as="aside" strength="panel" radius={28} className={styles.sidebar}>
@@ -32,11 +49,11 @@ export function Sidebar({ user, catalogCount, templateCount, onCreate, creating 
       </Button>
       <nav aria-label="Secciones" className={styles.nav}>
         {nav.map((item) => (
-          <a key={item.href} href={item.href} className={cx(styles.navItem, item.active && styles.navActive)} aria-current={item.active ? "page" : undefined}>
+          <SectionLink key={item.id} section={item.id} className={cx(styles.navItem, section === item.id && styles.navActive)} aria-current={section === item.id ? "page" : undefined}>
             {item.icon}
             <span className={styles.navLabel}>{item.label}</span>
             {item.badge !== undefined && <span className={styles.navBadge}>{item.badge}</span>}
-          </a>
+          </SectionLink>
         ))}
       </nav>
       <div className={styles.userChip}>
