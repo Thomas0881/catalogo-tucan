@@ -1,16 +1,19 @@
 "use client";
 
-import { Eye, Globe, GlobeLock, Home, PenLine, Trash2 } from "lucide-react";
+import { Download, Eye, Globe, GlobeLock, Hand, Home, Layers, LayoutGrid, Moon, PenLine, Redo2, Sun, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LiquidBackground } from "@/components/backgrounds/LiquidBackground";
 import { useSlides } from "@/components/catalog/useSlides";
+import { useTheme } from "@/components/theme/ThemeToggle";
 import { Alert } from "@/components/ui/Alert";
 import type { MenuItem } from "@/components/ui/Menu";
 import { publishCatalogAction, unpublishCatalogAction } from "@/lib/catalog/actions";
 import { compressImage } from "@/lib/catalog/compress";
 import * as edit from "@/lib/catalog/edit";
 import { renameCatalog, uploadImage, type Catalog } from "@/lib/catalog/repo";
+import { cx } from "@/lib/cx";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Canvas } from "./Canvas";
 import { DownloadDialog } from "./DownloadDialog";
 import { EditBar } from "./EditBar";
@@ -42,7 +45,11 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
   const [dialog, setDialog] = useState<DialogState>(null);
   const [error, setError] = useState<string | null>(null);
   const [meta, setMeta] = useState({ title: catalog.title, published: catalog.published, slug: catalog.slug });
-  const [panelOpen, setPanelOpen] = useState(false);
+  // Layout panel: always on screen on a wide desktop; elsewhere it opens on
+  // demand, and on a phone as a bottom sheet showing everything or the slots.
+  const [panel, setPanel] = useState<null | "layout" | "slots">(null);
+  const mobile = useMediaQuery("(max-width: 768px)");
+  const theme = useTheme();
   const [studio, setStudio] = useState<StudioTarget | null>(null);
   const [downloading, setDownloading] = useState(false);
 
@@ -184,12 +191,13 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
         event.preventDefault();
         update((d) => edit.clearImage(d, block.id));
       } else if (event.key === "Escape") {
+        if (panel) return setPanel(null);
         setSelection((s) => ({ pageId: s.pageId }));
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [block, dialog, downloading, leave, state, studio, update, view]);
+  }, [block, dialog, downloading, leave, panel, state, studio, update, view]);
 
   // ── Catalog-level actions ──
 
@@ -210,6 +218,11 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
   }
 
   const moreItems: MenuItem[] = [
+    // On a phone the editbar only has undo and the theme toggle is hidden.
+    ...(mobile && state.canRedo ? [{ label: "Rehacer", icon: <Redo2 size={15} />, onSelect: state.redo }] : []),
+    ...(mobile
+      ? [{ label: theme.theme === "dark" ? "Tema claro" : "Tema oscuro", icon: theme.theme === "dark" ? <Sun size={15} /> : <Moon size={15} />, onSelect: theme.toggle }]
+      : []),
     { label: "Renombrar catálogo", icon: <PenLine size={15} />, onSelect: () => setDialog({ kind: "rename" }) },
     ...(meta.published && meta.slug
       ? [
@@ -242,8 +255,8 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
         onDone={() => void leave()}
         onDownload={() => setDownloading(true)}
         moreItems={moreItems}
-        panelOpen={panelOpen}
-        onTogglePanel={() => setPanelOpen((open) => !open)}
+        panelOpen={panel !== null}
+        onTogglePanel={() => setPanel((open) => (open ? null : "layout"))}
       />
 
       {error && (
@@ -258,7 +271,9 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
       {slide && page ? (
         <>
           <LayoutPanel
-            className={panelOpen ? styles.panelOpen : undefined}
+            className={panel ? styles.panelOpen : undefined}
+            mode={mobile && panel === "slots" ? "slots" : "all"}
+            onClose={() => setPanel(null)}
             page={page}
             pageNumber={pageNumbers.get(page.id) ?? 1}
             side={slide.pages.length > 1 ? (slide.pages[0].id === page.id ? "izquierda" : "derecha") : null}
@@ -285,7 +300,9 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
             onSwapPages={() => update((d) => edit.swapPages(d, slide.section.id))}
             onLinks={openLinks}
             update={update}
+            status={state.status}
           />
+          {panel && <div className={styles.scrim} onClick={() => setPanel(null)} aria-hidden="true" />}
         </>
       ) : (
         <div className={styles.emptyCanvas}>
@@ -303,6 +320,34 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
         onInsert={(index) => setDialog({ kind: "newSection", index })}
         onMove={(sectionId, to) => update((d) => edit.moveSection(d, sectionId, to))}
       />
+
+      {/* Phone: «Action Pill» of «Editor · Móvil». */}
+      <nav className={cx(styles.actionPill, styles.glass)} aria-label="Acciones">
+        <button
+          type="button"
+          className={cx(styles.action, panel !== "slots" && styles.actionActive)}
+          onClick={() => setPanel((open) => (open === "layout" ? null : "layout"))}
+          aria-expanded={panel === "layout"}
+          disabled={!page}
+        >
+          <LayoutGrid size={15} /> Distribución
+        </button>
+        <button
+          type="button"
+          className={cx(styles.action, panel === "slots" && styles.actionActive)}
+          onClick={() => setPanel((open) => (open === "slots" ? null : "slots"))}
+          aria-expanded={panel === "slots"}
+          disabled={!page}
+        >
+          <Layers size={15} /> Espacios
+        </button>
+        <button type="button" className={styles.action} onClick={() => setDownloading(true)}>
+          <Download size={15} /> Descargar
+        </button>
+      </nav>
+      <p className={styles.mobileHint}>
+        <Hand size={13} /> Mantén pulsada una miniatura para reordenar
+      </p>
 
       <div className={styles.hints} aria-hidden="true">
         <span>

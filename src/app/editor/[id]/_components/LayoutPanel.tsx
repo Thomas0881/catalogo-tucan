@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { LayoutThumb } from "@/components/catalog/LayoutThumb";
 import { cx } from "@/lib/cx";
@@ -28,12 +28,15 @@ interface Props {
   onSelectBlock: (blockId: string) => void;
   onPick: (target: { blockId: string; productId?: string }) => void;
   update: Update;
+  /** "slots" shows only the slot list (the «Espacios» sheet on a phone). */
+  mode?: "all" | "slots";
+  onClose?: () => void;
 }
 
 const COUNTS = [1, 2, 3, 4] as const;
 
 /** «Layout Panel» of the .pen: image count, layout variant and the page's slots. */
-export function LayoutPanel({ className, page, pageNumber, side, spread, pageNumbers, onSelectPage, selectedBlockId, uploading, onSelectBlock, onPick, update }: Props) {
+export function LayoutPanel({ className, page, pageNumber, side, spread, pageNumbers, onSelectPage, selectedBlockId, uploading, onSelectBlock, onPick, update, mode = "all", onClose }: Props) {
   const count = LAYOUT_CELLS[page.layout];
   const variants = edit.LAYOUT_OPTIONS.filter((o) => o.cells === count);
   const sizes = slotSizes(page);
@@ -50,59 +53,70 @@ export function LayoutPanel({ className, page, pageNumber, side, spread, pageNum
   };
 
   return (
-    <aside className={cx(styles.layoutPanel, styles.glass, className)} aria-label="Distribución de la página">
+    <aside className={cx(styles.layoutPanel, styles.glass, className)} aria-label={mode === "slots" ? "Espacios de la página" : "Distribución de la página"}>
+      <span className={styles.sheetGrabber} aria-hidden="true" />
       <div className={styles.panelHeader}>
-        <span className={styles.eyebrow}>
-          Página {pageNumber}
-          {side && ` · ${side}`}
-        </span>
-        <h2 className={styles.panelTitle}>¿Cuántas imágenes?</h2>
-      </div>
-
-      {spread.length > 1 && <PagePicker pages={spread} current={page.id} pageNumbers={pageNumbers} onSelect={onSelectPage} />}
-
-      <div className={styles.segmented} role="radiogroup" aria-label="Cantidad de imágenes">
-        {COUNTS.map((n) => (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={n === count}
-            className={cx(styles.segment, n === count && styles.segmentActive)}
-            onClick={() => n !== count && setLayout(edit.LAYOUT_OPTIONS.find((o) => o.cells === n)!.id)}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-
-      {variants.length > 1 && (
-        <>
+        <div className={styles.panelTitles}>
           <span className={styles.eyebrow}>
-            Distribución para {count} {count === 1 ? "imagen" : "imágenes"}
+            Página {pageNumber}
+            {side && ` · ${side}`}
           </span>
-          <div className={styles.variants} role="radiogroup" aria-label="Distribución">
-            {variants.map((option) => (
+          <h2 className={styles.panelTitle}>{mode === "slots" ? "Espacios" : "¿Cuántas imágenes?"}</h2>
+        </div>
+        {onClose && (
+          <button type="button" className={styles.panelClose} onClick={onClose} aria-label="Cerrar">
+            <X size={14} />
+          </button>
+        )}
+      </div>
+      {mode === "all" && (
+        <>
+          {spread.length > 1 && <PagePicker pages={spread} current={page.id} pageNumbers={pageNumbers} onSelect={onSelectPage} />}
+
+          <div className={styles.segmented} role="radiogroup" aria-label="Cantidad de imágenes">
+            {COUNTS.map((n) => (
               <button
-                key={option.id}
+                key={n}
                 type="button"
                 role="radio"
-                aria-checked={option.id === page.layout}
-                className={cx(styles.variant, option.id === page.layout && styles.variantActive)}
-                onClick={() => option.id !== page.layout && setLayout(option.id)}
+                aria-checked={n === count}
+                className={cx(styles.segment, n === count && styles.segmentActive)}
+                onClick={() => n !== count && setLayout(edit.LAYOUT_OPTIONS.find((o) => o.cells === n)!.id)}
               >
-                <LayoutThumb layout={option.id} className={styles.variantThumb} />
-                <span className={styles.variantLabel}>{option.label}</span>
-                <span className={styles.variantSize}>{variantSizes(option.id)}</span>
+                {n}
               </button>
             ))}
           </div>
+
+          {variants.length > 1 && (
+            <>
+              <span className={styles.eyebrow}>
+                Distribución para {count} {count === 1 ? "imagen" : "imágenes"}
+              </span>
+              <div className={styles.variants} role="radiogroup" aria-label="Distribución">
+                {variants.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={option.id === page.layout}
+                    className={cx(styles.variant, option.id === page.layout && styles.variantActive)}
+                    onClick={() => option.id !== page.layout && setLayout(option.id)}
+                  >
+                    <LayoutThumb layout={option.id} className={styles.variantThumb} />
+                    <span className={styles.variantLabel}>{option.label}</span>
+                    <span className={styles.variantSize}>{variantSizes(option.id)}</span>
+                  </button>
+                ))}
+              </div>
         </>
       )}
 
       {canResize(page) && <SplitRow page={page} update={update} />}
 
       <hr className={styles.panelSep} />
+        </>
+      )}
 
       <div className={styles.slotsHeader}>
         <span className={styles.eyebrow}>Espacios</span>

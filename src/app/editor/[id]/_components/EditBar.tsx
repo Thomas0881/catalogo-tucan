@@ -35,7 +35,7 @@ export function EditBar(props: Props) {
   return (
     <header className={cx(styles.editbar, styles.glass)}>
       <button type="button" className={cx(styles.barButton, styles.done)} onClick={props.onDone} title="Guardar y salir (⌘E)">
-        <Check size={15} /> <span className={styles.barLabel}>Listo</span>
+        <Check size={14} /> <span className={styles.barLabel}>Listo</span>
       </button>
       <button
         type="button"
@@ -63,13 +63,13 @@ export function EditBar(props: Props) {
       <button type="button" className={cx(styles.barButton, styles.iconOnly)} onClick={props.onUndo} disabled={!props.canUndo} aria-label="Deshacer" title="Deshacer (⌘Z)">
         <Undo2 size={15} />
       </button>
-      <button type="button" className={cx(styles.barButton, styles.iconOnly)} onClick={props.onRedo} disabled={!props.canRedo} aria-label="Rehacer" title="Rehacer (⌘⇧Z)">
+      <button type="button" className={cx(styles.barButton, styles.iconOnly, styles.notOnPhone)} onClick={props.onRedo} disabled={!props.canRedo} aria-label="Rehacer" title="Rehacer (⌘⇧Z)">
         <Redo2 size={15} />
       </button>
-      <button type="button" className={styles.barButton} onClick={props.onDownload} aria-label="Descargar" title="Descargar el visor en un ZIP">
+      <button type="button" className={cx(styles.barButton, styles.notOnPhone)} onClick={props.onDownload} aria-label="Descargar" title="Descargar el visor en un ZIP">
         <Download size={15} /> <span className={styles.barLabel}>Descargar</span>
       </button>
-      <ThemeToggle size={32} />
+      <ThemeToggle size={32} className={styles.notOnPhone} />
       <Menu label="Más opciones" trigger={<Ellipsis size={15} />} items={props.moreItems} className={styles.more} />
     </header>
   );

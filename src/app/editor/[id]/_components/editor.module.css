@@ -250,8 +250,33 @@ button.done:hover:not(:disabled) {
 }
 
 .panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panelTitles {
   display: grid;
   gap: 2px;
+}
+
+/* Close and grabber only when the panel floats (narrow screens). */
+.panelClose {
+  flex: none;
+  display: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sheetGrabber {
+  display: none;
 }
 
 .panelTitle {
@@ -1277,6 +1302,18 @@ button.done:hover:not(:disabled) {
   font-weight: 500;
 }
 
+/* A thumbnail picked up with a long press (touch). */
+.spreadLifted {
+  opacity: 0.6;
+  scale: 0.94;
+}
+
+.spreadThumb {
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition: scale 0.15s ease, opacity 0.15s ease;
+}
+
 .spreadActive .spreadPages {
   border-color: var(--accent);
 }
@@ -1449,6 +1486,14 @@ button.done:hover:not(:disabled) {
   line-height: 1.4;
 }
 
+/* Phone-only pieces: save state under the page, action pill, hint, scrim. */
+.pageStatus,
+.actionPill,
+.mobileHint,
+.scrim {
+  display: none;
+}
+
 /* ── Smaller screens ── */
 
 @media (max-width: 1100px) {
@@ -1476,61 +1521,213 @@ button.done:hover:not(:disabled) {
   .layoutPanel.panelOpen {
     display: flex;
   }
+
+  .panelClose {
+    display: grid;
+  }
 }
 
+/* «Editor · Móvil» (q5ztS) and «Editor · Móvil · Distribución» (mhdkf). */
 @media (max-width: 768px) {
   .editor {
+    /* Bottom stack: hint, action pill, filmstrip. */
+    --hint-b: 16px;
+    --pill-b: 42px;
+    --strip-b: 100px;
+    --strip-h: 99px;
     --page-h: clamp(220px, calc(100dvh - 330px), 900px);
   }
 
-  .canvas {
-    --page-w: min(calc(var(--page-h) * 596 / 780), calc(100vw - 32px));
-  }
-
+  /* Editbar: done, section, undo and more (the rest goes to the pill and the menu). */
   .editbar {
     top: 12px;
+    left: 12px;
+    right: 12px;
+    translate: none;
+    max-width: none;
+    gap: 4px;
   }
 
-  .barLabel,
-  .sectionName,
+  .panelToggle,
+  .editbar .status,
+  .editbar .notOnPhone,
   .hints {
     display: none;
   }
 
-  .editbar {
-    gap: 2px;
+  .done {
+    height: 31px;
+    padding: 0 12px;
   }
 
   .sectionPill {
+    flex: 1 1 auto;
+    height: 31px;
+    padding: 0 11px;
+    gap: 5px;
     overflow: hidden;
   }
 
-  .sectionPill strong {
+  .sectionPill strong,
+  .sectionName {
     overflow: hidden;
     text-overflow: ellipsis;
+    font-size: 12px;
   }
 
-  /* Save state as a dot only. */
-  .status {
-    font-size: 0;
-    gap: 0;
-    padding: 0 10px;
+  .sectionName {
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
-  .done,
   .iconOnly {
-    width: 34px;
+    width: 31px;
+    height: 31px;
     padding: 0;
     justify-content: center;
   }
 
+  /* Page: centred between the editbar and the filmstrip. */
   .canvas {
-    padding: 72px 16px 0;
+    --page-w: min(calc(var(--page-h) * 596 / 780), calc(100vw - 64px));
+    align-items: center;
+    padding: 67px 16px calc(var(--strip-b) + var(--strip-h) + 12px);
+  }
+
+  .spread {
+    margin-left: 0;
+  }
+
+  .pageColumn {
+    justify-items: center;
+    gap: 16px;
+  }
+
+  .pageTag {
+    justify-content: center;
+    gap: 4px 12px;
+    padding: 0;
+  }
+
+  .pageStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .filmstrip {
-    bottom: 12px;
-    max-width: calc(100vw - 24px);
+    left: 12px;
+    right: 12px;
+    bottom: var(--strip-b);
+    translate: none;
+    max-width: none;
+    min-height: var(--strip-h);
+  }
+
+  .newSectionBox {
+    width: 48px;
+  }
+
+  .actionPill {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: var(--pill-b);
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+  }
+
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 35px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: -0.1px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .action:disabled {
+    opacity: 0.4;
+  }
+
+  .actionActive {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  .mobileHint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--hint-b);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  /* Layout panel as a bottom sheet. */
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    background: #0a0a0a59;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .layoutPanel {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    width: auto;
+    max-height: min(82dvh, 640px);
+    gap: 14px;
+    padding: 14px 18px calc(24px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 26px 26px 0 0;
+    background: var(--glass-strong);
+    animation: sheetUp 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .sheetGrabber {
+    display: block;
+    flex: none;
+    align-self: center;
+    width: 40px;
+    height: 4px;
+    margin-bottom: 4px;
+    border-radius: 999px;
+    background: var(--border);
+  }
+
+  .variants {
+    gap: 10px;
+  }
+
+  .variant {
+    padding: 10px;
+    border-radius: 14px;
   }
 
   .sidePanel {
@@ -1543,10 +1740,24 @@ button.done:hover:not(:disabled) {
   }
 }
 
+@keyframes sheetUp {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .enterNext,
   .enterPrev,
-  .contextBar {
+  .contextBar,
+  .layoutPanel,
+  .scrim {
     animation: none;
   }
 }

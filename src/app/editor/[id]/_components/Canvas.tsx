@@ -12,6 +12,7 @@ import type { Block, CatalogData, Page } from "@/lib/catalog/types";
 import { DURATION, EASE, reducedMotion, useFlip } from "@/lib/useFlip";
 import type { Selection } from "./EditorView";
 import { SplitHandles } from "./SplitHandles";
+import type { SaveStatus } from "./useEditorState";
 import styles from "./editor.module.css";
 
 interface Props {
@@ -29,7 +30,11 @@ interface Props {
   onSwapPages: () => void;
   onLinks: (blockId: string) => void;
   update: (change: (data: CatalogData) => CatalogData, key?: string) => void;
+  /** Save state, shown under the page on a phone (the editbar has no room). */
+  status: SaveStatus;
 }
+
+const STATUS_TEXT: Record<SaveStatus, string> = { saved: "Guardado", saving: "Guardando…", error: "Sin guardar" };
 
 const DRAG_THRESHOLD = 6;
 
@@ -42,7 +47,7 @@ interface Drag {
 }
 
 /** The spread being edited: pages with an editing layer over each block. */
-export function Canvas({ slideKey, position, pages, accent, pageNumbers, selection, uploading, onSelect, onPick, onDropFile, onSwapPages, onLinks, update }: Props) {
+export function Canvas({ slideKey, position, pages, accent, pageNumbers, selection, uploading, onSelect, onPick, onDropFile, onSwapPages, onLinks, update, status }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   // A drag ends with a click on the slot it started from; that click is ignored.
   const swallowClick = useRef(false);
@@ -175,6 +180,9 @@ export function Canvas({ slideKey, position, pages, accent, pageNumbers, selecti
                     <RotateCcw size={11} /> Restablecer proporciones
                   </button>
                 )}
+                <span className={cx(styles.pageStatus, status === "saving" && styles.statusSaving, status === "error" && styles.statusError)}>
+                  <span className={styles.statusDot} /> {STATUS_TEXT[status]}
+                </span>
               </p>
             </div>
           );

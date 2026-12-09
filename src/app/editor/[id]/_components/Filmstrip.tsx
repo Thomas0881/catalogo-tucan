@@ -21,6 +21,17 @@ interface Props {
 
 const shortLabel = (index: number) => (index === 0 ? "Portada" : `S${index}`);
 
+/** How long a finger rests on a thumbnail before it can be dragged. */
+const LONG_PRESS = 400;
+
+interface Press {
+  id: string;
+  x: number;
+  y: number;
+  timer: number;
+  active: boolean;
+}
+
 /** «Filmstrip» of the .pen: every section, with insert gaps between them. Drag to reorder. */
 export function Filmstrip({ sections, currentSectionId, onOpen, onInsert, onMove }: Props) {
   const [dragging, setDragging] = useState<string | null>(null);
@@ -28,6 +39,66 @@ export function Filmstrip({ sections, currentSectionId, onOpen, onInsert, onMove
   const strip = useRef<HTMLDivElement>(null);
   // Reordered sections glide to their new place; new ones fade in.
   useFlip(strip, "data-flip-section", sections.map((s) => s.id).join(), { enter: true });
+
+  // Touch: a long press picks a thumbnail up (HTML drag and drop is mouse only).
+  const press = useRef<Press | null>(null);
+  const overRef = useRef<number | null>(null);
+  const swallowClick = useRef(false);
+
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    // Once a thumbnail is picked up, the finger drags it instead of scrolling.
+    const block = (event: TouchEvent) => press.current?.active && event.preventDefault();
+    el.addEventListener("touchmove", block, { passive: false });
+    return () => el.removeEventListener("touchmove", block);
+  }, []);
+
+  function cancelPress() {
+    if (press.current) window.clearTimeout(press.current.timer);
+    press.current = null;
+    overRef.current = null;
+    setDragging(null);
+    setOver(null);
+  }
+
+  function onPressStart(event: React.PointerEvent, sectionId: string, index: number) {
+    if (event.pointerType === "mouse") return;
+    const timer = window.setTimeout(() => {
+      if (!press.current) return;
+      press.current.active = true;
+      overRef.current = index;
+      setDragging(sectionId);
+      setOver(index);
+      navigator.vibrate?.(10);
+    }, LONG_PRESS);
+    press.current = { id: sectionId, x: event.clientX, y: event.clientY, timer, active: false };
+  }
+
+  function onPressMove(event: React.PointerEvent) {
+    const p = press.current;
+    if (!p) return;
+    if (!p.active) {
+      // Moving before the long press ends is a scroll, not a drag.
+      if (Math.hypot(event.clientX - p.x, event.clientY - p.y) > 8) cancelPress();
+      return;
+    }
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-flip-section]");
+    const index = target ? sections.findIndex((s) => s.id === target.dataset.flipSection) : -1;
+    if (index >= 0 && index !== overRef.current) {
+      overRef.current = index;
+      setOver(index);
+    }
+  }
+
+  function onPressEnd() {
+    const p = press.current;
+    if (p?.active) {
+      swallowClick.current = true;
+      if (overRef.current !== null) onMove(p.id, overRef.current);
+    }
+    cancelPress();
+  }
 
   useEffect(() => {
     strip.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
@@ -41,11 +112,27 @@ export function Filmstrip({ sections, currentSectionId, onOpen, onInsert, onMove
             {index > 0 && <InsertGap label={`Insertar sección antes de ${sectionLabel(index)}`} onClick={() => onInsert(index)} />}
             <button
               type="button"
-              className={cx(styles.spreadThumb, section.id === currentSectionId && styles.spreadActive, over === index && styles.spreadOver)}
+              className={cx(
+                styles.spreadThumb,
+                section.id === currentSectionId && styles.spreadActive,
+                over === index && styles.spreadOver,
+                dragging === section.id && styles.spreadLifted,
+              )}
               aria-current={section.id === currentSectionId ? "true" : undefined}
               aria-label={`${sectionLabel(index)}${section.title ? `: ${section.title}` : ""}`}
               title={section.title || sectionLabel(index)}
-              onClick={() => onOpen(section.id)}
+              onClick={() => {
+                if (swallowClick.current) {
+                  swallowClick.current = false;
+                  return;
+                }
+                onOpen(section.id);
+              }}
+              onPointerDown={(event) => onPressStart(event, section.id, index)}
+              onPointerMove={onPressMove}
+              onPointerUp={onPressEnd}
+              onPointerCancel={cancelPress}
+              onContextMenu={(event) => press.current && event.preventDefault()} // no menu on a long press
               draggable
               onDragStart={(event) => {
                 setDragging(section.id);
