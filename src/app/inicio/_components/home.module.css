@@ -1068,6 +1068,7 @@ img.miniPage {
   }
 
   .phoneTag {
+    pointer-events: none;
     position: absolute;
     top: 14px;
     left: 14px;
@@ -1087,7 +1088,8 @@ img.miniPage {
     left: 16px;
     right: 16px;
     bottom: 18px;
-    z-index: 1;
+    z-index: 2;
+    pointer-events: none;
     display: flex;
     align-items: flex-end;
     gap: 12px;
@@ -1134,6 +1136,7 @@ img.miniPage {
   }
 
   .phoneOpen {
+    pointer-events: auto;
     flex: none;
     display: grid;
     place-items: center;
@@ -1190,6 +1193,12 @@ img.miniPage {
   }
 
   .recent {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
     flex: none;
     display: grid;
     gap: 1px;
@@ -1347,11 +1356,28 @@ img.miniPage {
     font-weight: 500;
   }
 
+  /* Covers the continue card under its tag, chip and arrow. */
+  .phoneCardButton {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  .phoneCardButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
   .phoneRead {
     position: absolute;
     top: 14px;
     right: 14px;
-    z-index: 1;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     gap: 6px;

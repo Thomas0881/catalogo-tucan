@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, LayoutGrid, LayoutTemplate, List, PenLine, Search, Trash2 } from "lucide-react";
+import { ArrowRight, Eye, Globe, LayoutGrid, LayoutTemplate, List, PenLine, Search, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { LiquidBackground } from "@/components/backgrounds/LiquidBackground";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ChipGroup } from "@/components/ui/ChipGroup";
+import { ChoiceDialog } from "@/components/ui/ChoiceDialog";
 import { Dialog } from "@/components/ui/Dialog";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { TextField } from "@/components/ui/TextField";
@@ -46,6 +47,8 @@ export function HomeView({ user, catalogs, templates }: Props) {
   const [dialog, setDialog] = useState<DialogState>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  // Phone: a catalog card tapped in «Continuar» or «Recientes».
+  const [picked, setPicked] = useState<CatalogSummary | null>(null);
   const [, startTransition] = useTransition();
   const search = useRef<HTMLInputElement>(null);
   const shortcut = useSyncExternalStore(noop, shortcutLabel, () => "⌘K");
@@ -144,8 +147,8 @@ export function HomeView({ user, catalogs, templates }: Props) {
 
         {!term && (
           <div className={styles.phoneOnly}>
-            <PhoneContinue catalog={catalogs[0]} onCreate={create} creating={busy === "create"} />
-            <PhoneRecents catalogs={catalogs.slice(1, 9)} />
+            <PhoneContinue catalog={catalogs[0]} onCreate={create} creating={busy === "create"} onPick={setPicked} />
+            <PhoneRecents catalogs={catalogs.slice(1, 9)} onPick={setPicked} />
           </div>
         )}
 
@@ -223,6 +226,31 @@ export function HomeView({ user, catalogs, templates }: Props) {
           window.scrollTo({ top: 0, behavior: "smooth" });
           search.current?.focus({ preventScroll: true });
         }}
+      />
+
+      <ChoiceDialog
+        open={!!picked}
+        onClose={() => setPicked(null)}
+        eyebrow={picked?.title}
+        title="¿Qué quieres hacer?"
+        choices={
+          picked
+            ? [
+                { title: "Editar", detail: "Abre el catálogo en el editor", icon: <PenLine size={18} />, onSelect: () => openEditor(picked.id) },
+                picked.published && picked.slug
+                  ? { title: "Ver como lector", detail: "Así lo ven tus lectores", icon: <Eye size={18} />, onSelect: () => router.push(`/c/${picked.slug}`) }
+                  : {
+                      title: "Publicar y ver como lector",
+                      detail: "Todavía no está publicado: se publica y se abre",
+                      icon: <Globe size={18} />,
+                      onSelect: () => {
+                        setPicked(null);
+                        run(picked.id, () => actions.publishCatalogAction(picked.id), (value) => value.slug && router.push(`/c/${value.slug}`));
+                      },
+                    },
+              ]
+            : []
+        }
       />
 
       <Dialog

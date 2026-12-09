@@ -54,7 +54,7 @@ export function PhoneHeader({ user }: { user: HomeUser }) {
 }
 
 /** «Continue Card»: the last edited catalog over its cover. */
-export function PhoneContinue({ catalog, onCreate, creating }: { catalog?: CatalogSummary; onCreate: () => void; creating: boolean }) {
+export function PhoneContinue({ catalog, onCreate, creating, onPick }: { catalog?: CatalogSummary; onCreate: () => void; creating: boolean; onPick: (catalog: CatalogSummary) => void }) {
   if (!catalog) {
     return (
       <section className={cx(styles.phoneContinue, styles.phoneContinueEmpty)} aria-label="Empieza aquí">
@@ -85,6 +85,8 @@ export function PhoneContinue({ catalog, onCreate, creating }: { catalog?: Catal
           <LayoutThumb layout={catalog.stats.layouts[0] ?? "single"} className={styles.phoneContinueThumb} />
         </span>
       )}
+      {/* Tapping the card asks what to do; the arrow still opens the editor directly. */}
+      <button type="button" className={styles.phoneCardButton} onClick={() => onPick(catalog)} aria-label={`Opciones de «${catalog.title}»`} />
       <span className={styles.phoneTag}>Continuar</span>
       {catalog.published && catalog.slug && (
         <Link href={`/c/${catalog.slug}`} className={styles.phoneRead}>
@@ -112,7 +114,7 @@ export function PhoneContinue({ catalog, onCreate, creating }: { catalog?: Catal
 }
 
 /** «Recientes»: the next catalogs, side by side. */
-export function PhoneRecents({ catalogs }: { catalogs: CatalogSummary[] }) {
+export function PhoneRecents({ catalogs, onPick }: { catalogs: CatalogSummary[]; onPick: (catalog: CatalogSummary) => void }) {
   if (!catalogs.length) return null;
   return (
     <section className={styles.recents} aria-labelledby="recientes">
@@ -124,7 +126,7 @@ export function PhoneRecents({ catalogs }: { catalogs: CatalogSummary[] }) {
         {catalogs.map((catalog) => {
           const image = cover(catalog);
           return (
-            <Link key={catalog.id} href={`/editor/${catalog.id}`} className={styles.recent}>
+            <button key={catalog.id} type="button" className={styles.recent} onClick={() => onPick(catalog)} aria-haspopup="dialog">
               {image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- Storage URLs from any project
                 <img src={image} alt="" className={styles.recentCover} loading="lazy" />
@@ -135,7 +137,7 @@ export function PhoneRecents({ catalogs }: { catalogs: CatalogSummary[] }) {
               )}
               <span className={styles.recentName}>{catalog.title}</span>
               <span className={styles.recentDate}>{formatShortDay(catalog.updatedAt)}</span>
-            </Link>
+            </button>
           );
         })}
       </div>
