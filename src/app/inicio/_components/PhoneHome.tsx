@@ -1,14 +1,17 @@
 "use client";
 
-import { ArrowUpRight, BookOpen, House, LayoutTemplate, Loader2, Plus, Search } from "lucide-react";
+import { ArrowUpRight, BookOpen, Eye, House, LayoutTemplate, Loader2, LogOut, Moon, Plus, Search, Sun } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Logo } from "@/components/brand/Logo";
+import { signOut } from "@/app/(auth)/actions";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { LayoutThumb } from "@/components/catalog/LayoutThumb";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { useTheme } from "@/components/theme/ThemeToggle";
+import { Avatar } from "@/components/ui/Avatar";
+import { Menu } from "@/components/ui/Menu";
 import type { CatalogSummary } from "@/lib/catalog/repo";
 import { cx } from "@/lib/cx";
-import { formatShortDay, formatToday } from "./format";
+import { formatShortDay } from "./format";
 import type { HomeUser } from "./HomeView";
 import styles from "./home.module.css";
 
@@ -17,19 +20,22 @@ import styles from "./home.module.css";
 
 const cover = (catalog: CatalogSummary) => catalog.coverUrl || catalog.stats.images[0];
 
-/** Workspace header and large title. */
+/** App header (brand and account menu) and large title. */
 export function PhoneHeader({ user }: { user: HomeUser }) {
+  const { theme, toggle } = useTheme();
   return (
     <div className={styles.phoneTop}>
       <div className={styles.phoneHeader}>
-        <div className={styles.workspace}>
-          <Logo size="s" />
-          <span className={styles.workspaceText}>
-            <strong>Hola, {user.name.split(" ")[0]}</strong>
-            <span suppressHydrationWarning>{formatToday()}</span>
-          </span>
-        </div>
-        <ThemeToggle size={38} variant="glass" />
+        <BrandMark size="s" />
+        <Menu
+          label={`Cuenta de ${user.name}`}
+          trigger={<Avatar name={user.name} src={user.avatarUrl} size={36} />}
+          className={styles.accountMenu}
+          items={[
+            { label: theme === "dark" ? "Tema claro" : "Tema oscuro", icon: theme === "dark" ? <Sun size={15} /> : <Moon size={15} />, onSelect: toggle },
+            { label: "Cerrar sesión", icon: <LogOut size={15} />, onSelect: () => void signOut(), tone: "danger", separated: true },
+          ]}
+        />
       </div>
       <p className={styles.largeTitle} aria-hidden="true">
         Catálogos
@@ -71,6 +77,11 @@ export function PhoneContinue({ catalog, onCreate, creating }: { catalog?: Catal
         </span>
       )}
       <span className={styles.phoneTag}>Continuar</span>
+      {catalog.published && catalog.slug && (
+        <Link href={`/c/${catalog.slug}`} className={styles.phoneRead}>
+          <Eye size={14} /> Ver como lector
+        </Link>
+      )}
       <div className={styles.phoneContinueBottom}>
         <div className={styles.phoneContinueText}>
           <h2 className={styles.phoneContinueTitle}>{catalog.title}</h2>
