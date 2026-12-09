@@ -32,8 +32,8 @@
   gap: 14px;
   padding: 18px;
   border-radius: 24px;
-  /* Glass, as the editbar and panels («strong» in glass.module.css). */
-  background: var(--glass-strong);
+  /* Glass: lighter than the panels so the page shows through. */
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
   border: 1px solid var(--glass-stroke);
   backdrop-filter: blur(40px) saturate(1.6);
   box-shadow: 0 30px 80px #00000038, inset 0 1px 0 #ffffff33;
