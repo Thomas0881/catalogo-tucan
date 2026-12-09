@@ -281,6 +281,70 @@ button.done:hover:not(:disabled) {
   cursor: pointer;
 }
 
+/* Left or right page of a spread, in the layout panel. */
+.pagePicker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.pagePick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pagePick:hover:not(.pagePickActive) {
+  color: var(--text);
+}
+
+.pagePickActive {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px #0000001f;
+  cursor: default;
+}
+
+.pagePickThumb {
+  flex-shrink: 0;
+  width: 22px;
+  aspect-ratio: 596 / 780;
+  border-radius: 3px;
+  object-fit: cover;
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+
+.pagePickText {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.pagePickText strong {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.pagePickText span {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .segmentActive {
   background: var(--surface);
   color: var(--text);
@@ -729,6 +793,38 @@ button.done:hover:not(:disabled) {
   color: var(--muted);
   font-size: 11.5px;
   font-weight: 500;
+}
+
+/* In a spread, the page the panel edits is outlined. */
+.pageActive {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.page {
+  transition: outline-color 0.2s ease;
+}
+
+.pageTagButton {
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pageTagButton:hover {
+  background: var(--soft);
+  color: var(--text);
+}
+
+.pageTagActive {
+  background: var(--soft);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .resetSplit {

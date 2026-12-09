@@ -147,8 +147,24 @@ export function Canvas({ slideKey, position, pages, accent, pageNumbers, selecti
                 )}
               />
               <p className={styles.pageTag}>
-                Pág. {pageNumbers.get(page.id)} · {edit.layoutLabel(page.layout)}
-                {summary.slots > 1 && ` · ${summary.slots} espacios`}
+                {pages.length > 1 ? (
+                  // In a spread the label also picks the page the panel edits.
+                  <button
+                    type="button"
+                    className={cx(styles.pageTagButton, selection.pageId === page.id && styles.pageTagActive)}
+                    onClick={() => onSelect({ pageId: page.id })}
+                    aria-pressed={selection.pageId === page.id}
+                    title="Editar esta página en el panel"
+                  >
+                    Pág. {pageNumbers.get(page.id)} · {edit.layoutLabel(page.layout)}
+                    {summary.slots > 1 && ` · ${summary.slots} espacios`}
+                  </button>
+                ) : (
+                  <span>
+                    Pág. {pageNumbers.get(page.id)} · {edit.layoutLabel(page.layout)}
+                    {summary.slots > 1 && ` · ${summary.slots} espacios`}
+                  </span>
+                )}
                 {custom && (
                   <button
                     type="button"

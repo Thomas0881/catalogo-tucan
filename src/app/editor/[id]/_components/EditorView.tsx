@@ -258,6 +258,9 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
             page={page}
             pageNumber={pageNumbers.get(page.id) ?? 1}
             side={slide.pages.length > 1 ? (slide.pages[0].id === page.id ? "izquierda" : "derecha") : null}
+            spread={slide.pages}
+            pageNumbers={pageNumbers}
+            onSelectPage={(pageId) => setSelection({ pageId })}
             selectedBlockId={block?.id}
             uploading={uploading}
             onSelectBlock={(blockId) => setSelection({ pageId: page.id, blockId })}

@@ -6,7 +6,7 @@ import { LayoutThumb } from "@/components/catalog/LayoutThumb";
 import { cx } from "@/lib/cx";
 import * as edit from "@/lib/catalog/edit";
 import { LAYOUT_CELLS } from "@/lib/catalog/normalize";
-import { formatSize, slotSizes } from "@/lib/catalog/render";
+import { formatSize, pageImage, slotSizes } from "@/lib/catalog/render";
 import { canResize, resolveSplit } from "@/lib/catalog/split";
 import type { Block, CatalogData, Page, ProductsBlock, TextBlock } from "@/lib/catalog/types";
 import { useFlip } from "@/lib/useFlip";
@@ -19,6 +19,10 @@ interface Props {
   page: Page;
   pageNumber: number;
   side: "izquierda" | "derecha" | null;
+  /** Pages of the spread on screen: with two, the panel lets you pick which one to edit. */
+  spread: Page[];
+  pageNumbers: Map<string, number>;
+  onSelectPage: (pageId: string) => void;
   selectedBlockId?: string;
   uploading: ReadonlySet<string>;
   onSelectBlock: (blockId: string) => void;
@@ -29,7 +33,7 @@ interface Props {
 const COUNTS = [1, 2, 3, 4] as const;
 
 /** «Layout Panel» of the .pen: image count, layout variant and the page's slots. */
-export function LayoutPanel({ className, page, pageNumber, side, selectedBlockId, uploading, onSelectBlock, onPick, update }: Props) {
+export function LayoutPanel({ className, page, pageNumber, side, spread, pageNumbers, onSelectPage, selectedBlockId, uploading, onSelectBlock, onPick, update }: Props) {
   const count = LAYOUT_CELLS[page.layout];
   const variants = edit.LAYOUT_OPTIONS.filter((o) => o.cells === count);
   const sizes = slotSizes(page);
@@ -54,6 +58,8 @@ export function LayoutPanel({ className, page, pageNumber, side, selectedBlockId
         </span>
         <h2 className={styles.panelTitle}>¿Cuántas imágenes?</h2>
       </div>
+
+      {spread.length > 1 && <PagePicker pages={spread} current={page.id} pageNumbers={pageNumbers} onSelect={onSelectPage} />}
 
       <div className={styles.segmented} role="radiogroup" aria-label="Cantidad de imágenes">
         {COUNTS.map((n) => (
@@ -289,6 +295,32 @@ function SplitRow({ page, update }: { page: Page; update: Update }) {
       >
         <RotateCcw size={13} /> Restablecer
       </button>
+    </div>
+  );
+}
+
+/** Which page of the spread the panel edits: left or right. */
+function PagePicker({ pages, current, pageNumbers, onSelect }: { pages: Page[]; current: string; pageNumbers: Map<string, number>; onSelect: (pageId: string) => void }) {
+  return (
+    <div className={styles.pagePicker} role="radiogroup" aria-label="Página que editas">
+      {pages.map((p, i) => {
+        const image = pageImage(p);
+        const active = p.id === current;
+        return (
+          <button key={p.id} type="button" role="radio" aria-checked={active} className={cx(styles.pagePick, active && styles.pagePickActive)} onClick={() => !active && onSelect(p.id)}>
+            {image ? (
+              // eslint-disable-next-line @next/next/no-img-element -- Storage image
+              <img src={image} alt="" className={styles.pagePickThumb} />
+            ) : (
+              <LayoutThumb layout={p.layout} className={styles.pagePickThumb} />
+            )}
+            <span className={styles.pagePickText}>
+              <strong>{i === 0 ? "Izquierda" : "Derecha"}</strong>
+              <span>Pág. {pageNumbers.get(p.id)}</span>
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
