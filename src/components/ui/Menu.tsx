@@ -21,10 +21,12 @@ type Props = {
   items: MenuItem[];
   align?: "start" | "end";
   className?: string;
+  /** Non-interactive content above the items (e.g. who is signed in). */
+  header?: ReactNode;
 };
 
 // Glass popover menu with keyboard support (arrows, Home/End, Escape).
-export function Menu({ label, trigger, items, align = "end", className }: Props) {
+export function Menu({ label, trigger, items, align = "end", className, header }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -75,6 +77,7 @@ export function Menu({ label, trigger, items, align = "end", className }: Props)
       </button>
       {open && (
         <div id={menuId} role="menu" aria-label={label} className={cx(styles.menu, styles[align])}>
+          {header && <div className={styles.header}>{header}</div>}
           {items.map((item) => (
             <button
               key={item.label}

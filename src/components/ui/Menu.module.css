@@ -102,3 +102,9 @@
   height: 1px;
   background: var(--border);
 }
+
+.header {
+  padding: 8px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}

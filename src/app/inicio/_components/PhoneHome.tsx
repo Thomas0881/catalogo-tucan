@@ -31,6 +31,15 @@ export function PhoneHeader({ user }: { user: HomeUser }) {
           label={`Cuenta de ${user.name}`}
           trigger={<Avatar name={user.name} src={user.avatarUrl} size={36} />}
           className={styles.accountMenu}
+          header={
+            <span className={styles.accountInfo}>
+              <Avatar name={user.name} src={user.avatarUrl} size={32} />
+              <span>
+                <strong>{user.name}</strong>
+                {user.email && <span>{user.email}</span>}
+              </span>
+            </span>
+          }
           items={[
             { label: theme === "dark" ? "Tema claro" : "Tema oscuro", icon: theme === "dark" ? <Sun size={15} /> : <Moon size={15} />, onSelect: toggle },
             { label: "Cerrar sesión", icon: <LogOut size={15} />, onSelect: () => void signOut(), tone: "danger", separated: true },
