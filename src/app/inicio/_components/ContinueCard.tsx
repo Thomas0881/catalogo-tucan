@@ -1,6 +1,7 @@
 import { ArrowRight, Eye, Plus } from "lucide-react";
 import { LayoutThumb } from "@/components/catalog/LayoutThumb";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { readerHref } from "@/lib/catalog/render";
 import type { CatalogSummary } from "@/lib/catalog/repo";
 import { formatAgo, plural } from "./format";
 import styles from "./home.module.css";
@@ -70,11 +71,9 @@ export function ContinueCard({ catalog, onCreate, creating }: { catalog?: Catalo
           <ButtonLink href={`/editor/${catalog.id}`} size="sm" className={styles.openButton} iconRight={<ArrowRight size={15} />}>
             Abrir editor
           </ButtonLink>
-          {catalog.published && catalog.slug && (
-            <ButtonLink href={`/c/${catalog.slug}`} target="_blank" size="sm" className={styles.previewButton} iconLeft={<Eye size={15} />}>
-              Ver como lector
-            </ButtonLink>
-          )}
+          <ButtonLink href={readerHref(catalog)} size="sm" className={styles.previewButton} iconLeft={<Eye size={15} />}>
+            {catalog.published ? "Ver como lector" : "Vista previa"}
+          </ButtonLink>
         </div>
       </div>
     </section>

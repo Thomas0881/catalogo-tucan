@@ -11,6 +11,7 @@ import type { MenuItem } from "@/components/ui/Menu";
 import { publishCatalogAction, unpublishCatalogAction } from "@/lib/catalog/actions";
 import { compressImage } from "@/lib/catalog/compress";
 import * as edit from "@/lib/catalog/edit";
+import { readerHref } from "@/lib/catalog/render";
 import { renameCatalog, uploadImage, type Catalog } from "@/lib/catalog/repo";
 import { cx } from "@/lib/cx";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -224,12 +225,14 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
       ? [{ label: theme.theme === "dark" ? "Tema claro" : "Tema oscuro", icon: theme.theme === "dark" ? <Sun size={15} /> : <Moon size={15} />, onSelect: theme.toggle }]
       : []),
     { label: "Renombrar catálogo", icon: <PenLine size={15} />, onSelect: () => setDialog({ kind: "rename" }) },
-    ...(meta.published && meta.slug
-      ? [
-          { label: "Ver como lector", icon: <Eye size={15} />, onSelect: () => void leave(`/c/${meta.slug}`) },
-          { label: "Despublicar", icon: <GlobeLock size={15} />, onSelect: () => void togglePublished() },
-        ]
-      : [{ label: "Publicar", icon: <Globe size={15} />, onSelect: () => void togglePublished() }]),
+    {
+      label: meta.published ? "Ver como lector" : "Vista previa",
+      icon: <Eye size={15} />,
+      onSelect: () => void leave(readerHref({ id: catalog.id, published: meta.published, slug: meta.slug })),
+    },
+    meta.published && meta.slug
+      ? { label: "Despublicar", icon: <GlobeLock size={15} />, onSelect: () => void togglePublished() }
+      : { label: "Publicar", icon: <Globe size={15} />, onSelect: () => void togglePublished() },
     { label: "Borrar…", icon: <Trash2 size={15} />, onSelect: () => setDialog({ kind: "delete" }), tone: "danger", separated: true },
     { label: "Volver a Inicio", icon: <Home size={15} />, onSelect: () => void leave(), separated: true },
   ];

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronLeft, ChevronRight, Hand, LayoutGrid, Pencil, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Hand, LayoutGrid, Pencil, X, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -25,6 +25,8 @@ interface ViewerProps {
   data: CatalogData;
   /** The reader owns the catalog: show «Editar» and ⌘E. */
   canEdit: boolean;
+  /** Owner's preview of an unpublished catalog: says it is not public yet. */
+  preview?: boolean;
 }
 
 const sectionName = (section: Section, index: number) => section.title.trim() || sectionLabel(index);
@@ -34,7 +36,7 @@ function pagesLabel(slide: Slide, total: number) {
   return slide.pages.length > 1 ? `Págs. ${first}–${first + 1} de ${total}` : `Pág. ${first} de ${total}`;
 }
 
-export function Viewer({ id, title, accent, data, canEdit }: ViewerProps) {
+export function Viewer({ id, title, accent, data, canEdit, preview = false }: ViewerProps) {
   const router = useRouter();
   const { slides, slide, index, mobile, ready, go, next, prev, hasNext, hasPrev } = useSlides(id, data);
   const [indexOpen, setIndexOpen] = useState(false);
@@ -119,6 +121,11 @@ export function Viewer({ id, title, accent, data, canEdit }: ViewerProps) {
             <span className={styles.brandSub}>{title}</span>
           </span>
         </Link>
+        {preview && (
+          <span className={cx(styles.previewBadge, styles.glass)} title="Solo tú puedes ver esta vista previa">
+            <EyeOff size={13} /> No publicado · Vista previa
+          </span>
+        )}
         <div className={cx(styles.actions, styles.glass)}>
           <button type="button" className={styles.action} onClick={() => setIndexOpen((open) => !open)} aria-expanded={indexOpen} aria-label="Índice">
             <LayoutGrid size={15} />

@@ -1,5 +1,5 @@
 // Pages that need a signed-in user, and pages only for guests.
-export const PROTECTED_PREFIXES = ["/inicio", "/editor", "/nueva-clave"];
+export const PROTECTED_PREFIXES = ["/inicio", "/editor", "/vista", "/nueva-clave"];
 export const GUEST_ONLY = ["/login", "/registro", "/recuperar"];
 export const HOME = "/inicio";
 

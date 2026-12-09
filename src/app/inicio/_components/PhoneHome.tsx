@@ -9,6 +9,7 @@ import { LayoutThumb } from "@/components/catalog/LayoutThumb";
 import { useTheme } from "@/components/theme/ThemeToggle";
 import { Avatar } from "@/components/ui/Avatar";
 import { Menu } from "@/components/ui/Menu";
+import { readerHref } from "@/lib/catalog/render";
 import type { CatalogSummary } from "@/lib/catalog/repo";
 import { cx } from "@/lib/cx";
 import { formatShortDay } from "./format";
@@ -88,11 +89,9 @@ export function PhoneContinue({ catalog, onCreate, creating, onPick }: { catalog
       {/* Tapping the card asks what to do; the arrow still opens the editor directly. */}
       <button type="button" className={styles.phoneCardButton} onClick={() => onPick(catalog)} aria-label={`Opciones de «${catalog.title}»`} />
       <span className={styles.phoneTag}>Continuar</span>
-      {catalog.published && catalog.slug && (
-        <Link href={`/c/${catalog.slug}`} className={styles.phoneRead}>
-          <Eye size={14} /> Ver como lector
-        </Link>
-      )}
+      <Link href={readerHref(catalog)} className={styles.phoneRead}>
+        <Eye size={14} /> {catalog.published ? "Ver como lector" : "Vista previa"}
+      </Link>
       <div className={styles.phoneContinueBottom}>
         <div className={styles.phoneContinueText}>
           <h2 className={styles.phoneContinueTitle}>{catalog.title}</h2>

@@ -1,7 +1,9 @@
 import { BookOpen, Calendar, Copy, Ellipsis, Eye, Globe, GlobeLock, LayoutTemplate, PenLine, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { LayoutThumb } from "@/components/catalog/LayoutThumb";
 import { Menu, type MenuItem } from "@/components/ui/Menu";
+import { readerHref } from "@/lib/catalog/render";
 import type { CatalogSummary } from "@/lib/catalog/repo";
 import { cx } from "@/lib/cx";
 import { formatDay, plural } from "./format";
@@ -17,6 +19,7 @@ type Props = {
 
 export function CatalogCard({ catalog, view, onCommand }: Props) {
   const cover = catalog.coverUrl || catalog.stats.images[0];
+  const router = useRouter();
   const run = (command: CatalogCommand) => () => onCommand(command, catalog);
   const items: MenuItem[] = [
     { label: "Renombrar", icon: <PenLine size={15} />, onSelect: run("rename") },
@@ -24,9 +27,7 @@ export function CatalogCard({ catalog, view, onCommand }: Props) {
     catalog.published
       ? { label: "Despublicar", icon: <GlobeLock size={15} />, onSelect: run("unpublish") }
       : { label: "Publicar", icon: <Globe size={15} />, onSelect: run("publish") },
-    ...(catalog.published && catalog.slug
-      ? [{ label: "Ver como lector", icon: <Eye size={15} />, onSelect: () => window.open(`/c/${catalog.slug}`, "_blank", "noopener") }]
-      : []),
+    { label: catalog.published ? "Ver como lector" : "Vista previa", icon: <Eye size={15} />, onSelect: () => router.push(readerHref(catalog)) },
     { label: "Guardar como plantilla", icon: <LayoutTemplate size={15} />, onSelect: run("template") },
     { label: "Eliminar", icon: <Trash2 size={15} />, onSelect: run("delete"), tone: "danger", separated: true },
   ];

@@ -120,3 +120,7 @@ export function findSlide(slides: Slide[], key: string | null | undefined): numb
 }
 
 export const countPages = (data: CatalogData) => data.sections.reduce((sum, s) => sum + s.pages.length, 0);
+
+/** Where «Ver como lector» goes: the public viewer once published, the owner's private preview before. */
+export const readerHref = (catalog: { id: string; published: boolean; slug: string | null }) =>
+  catalog.published && catalog.slug ? `/c/${catalog.slug}` : `/vista/${catalog.id}`;
