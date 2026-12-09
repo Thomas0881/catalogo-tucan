@@ -1,0 +1,15 @@
+{
+  "defaults": {
+    "base_branch": "develop"
+  },
+  "projects": {
+    "CATALOGO TUCAN": {
+      "project_id": "ca90f51e-7073-49d0-bc22-dd6914cc573a",
+      "repos": {
+        "catalogo": {
+          "base_branch": "develop"
+        }
+      }
+    }
+  }
+}
