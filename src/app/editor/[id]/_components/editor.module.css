@@ -2,8 +2,8 @@
 
 .editor {
   --panel-w: 268px;
-  --page-h: clamp(240px, calc(100dvh - 440px), 1000px);
-  --page-w: min(calc(var(--page-h) * 596 / 780), calc((100vw - var(--panel-w) - 120px) / 2));
+  /* Page height: what is left between the editbar and the filmstrip. */
+  --page-h: clamp(240px, calc(100dvh - 310px), 1000px);
   position: relative;
   height: 100dvh;
   overflow: hidden;
@@ -596,17 +596,22 @@ button.done:hover:not(:disabled) {
 /* ── Canvas ── */
 
 .canvas {
+  /* --n: pages on screen (1 or 2), set by Canvas. */
+  --page-w: min(calc(var(--page-h) * 596 / 780), calc((100vw - var(--panel-w) - 120px) / var(--n, 1)));
   position: absolute;
   inset: 0;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 104px 24px 0 calc(var(--panel-w) + 48px);
+  padding: 104px 24px 0;
 }
 
+/* Centred on the screen; nudged right only as far as needed to clear the
+   layout panel (a centred flex item moves half its left margin). */
 .spread {
   position: relative;
   display: flex;
+  margin-left: max(0px, calc(2 * (var(--panel-w) + 48px) - 100vw + var(--n, 1) * var(--page-w)));
 }
 
 .pageColumn {
@@ -1155,6 +1160,9 @@ button.done:hover:not(:disabled) {
 @media (max-width: 768px) {
   .editor {
     --page-h: clamp(220px, calc(100dvh - 330px), 900px);
+  }
+
+  .canvas {
     --page-w: min(calc(var(--page-h) * 596 / 780), calc(100vw - 32px));
   }
 

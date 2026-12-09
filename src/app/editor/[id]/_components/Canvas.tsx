@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeftRight, ImagePlus, Link2, Loader2, Maximize, Minimize, PenLine, Replace, Trash2 } from "lucide-react";
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { CatalogPage } from "@/components/catalog/CatalogPage";
 import { cx } from "@/lib/cx";
 import * as edit from "@/lib/catalog/edit";
@@ -82,7 +82,7 @@ export function Canvas({ pages, accent, pageNumbers, selection, uploading, onSel
   }
 
   return (
-    <section className={styles.canvas} aria-label="Páginas">
+    <section className={styles.canvas} aria-label="Páginas" style={{ "--n": pages.length } as CSSProperties}>
       <div className={cx(styles.spread, pages.length > 1 && styles.pair)}>
         {pages.map((page) => {
           const sizes = slotSizes(page);
