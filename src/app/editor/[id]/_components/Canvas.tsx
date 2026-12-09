@@ -32,6 +32,9 @@ interface Props {
   update: (change: (data: CatalogData) => CatalogData, key?: string) => void;
   /** Save state, shown under the page on a phone (the editbar has no room). */
   status: SaveStatus;
+  /** Phone (one page per slide): both pages of the section, to switch and swap them. */
+  sectionPages?: Page[];
+  onShowPage?: (pageId: string) => void;
 }
 
 const STATUS_TEXT: Record<SaveStatus, string> = { saved: "Guardado", saving: "Guardando…", error: "Sin guardar" };
@@ -47,7 +50,7 @@ interface Drag {
 }
 
 /** The spread being edited: pages with an editing layer over each block. */
-export function Canvas({ slideKey, position, pages, accent, pageNumbers, selection, uploading, onSelect, onPick, onDropFile, onSwapPages, onLinks, update, status }: Props) {
+export function Canvas({ slideKey, position, pages, accent, pageNumbers, selection, uploading, onSelect, onPick, onDropFile, onSwapPages, onLinks, update, status, sectionPages, onShowPage }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   // A drag ends with a click on the slot it started from; that click is ignored.
   const swallowClick = useRef(false);
@@ -151,6 +154,27 @@ export function Canvas({ slideKey, position, pages, accent, pageNumbers, selecti
                   />
                 )}
               />
+              {sectionPages && sectionPages.length > 1 && onShowPage && (
+                <div className={styles.pageSwitch}>
+                  <div className={cx(styles.pageSwitchGroup, styles.glass)} role="radiogroup" aria-label="Página de la sección">
+                    {sectionPages.map((p, i) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={p.id === page.id}
+                        className={cx(styles.pageSwitchItem, p.id === page.id && styles.pageSwitchActive)}
+                        onClick={() => p.id !== page.id && onShowPage(p.id)}
+                      >
+                        {i === 0 ? "Izquierda" : "Derecha"} <span>· Pág. {pageNumbers.get(p.id)}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className={cx(styles.pageSwitchSwap, styles.glass)} onClick={onSwapPages} aria-label="Intercambiar páginas" title="Intercambiar páginas">
+                    <ArrowLeftRight size={15} />
+                  </button>
+                </div>
+              )}
               <p className={styles.pageTag}>
                 {pages.length > 1 ? (
                   // In a spread the label also picks the page the panel edits.

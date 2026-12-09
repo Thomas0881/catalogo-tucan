@@ -1486,7 +1486,8 @@ button.done:hover:not(:disabled) {
   line-height: 1.4;
 }
 
-/* Phone-only pieces: save state under the page, action pill, hint, scrim. */
+/* Phone-only pieces: page switch, save state under the page, action pill, hint, scrim. */
+.pageSwitch,
 .pageStatus,
 .actionPill,
 .mobileHint,
@@ -1598,15 +1599,70 @@ button.done:hover:not(:disabled) {
     margin-left: 0;
   }
 
+  /* Room for the page switch under the page. */
+  .canvas:has(.pageSwitch) {
+    --page-h: clamp(200px, calc(100dvh - 378px), 900px);
+  }
+
   .pageColumn {
     justify-items: center;
-    gap: 16px;
+    gap: 12px;
   }
 
   .pageTag {
     justify-content: center;
     gap: 4px 12px;
     padding: 0;
+  }
+
+  /* Left / right page of the section, and swap. */
+  .pageSwitch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pageSwitchGroup {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+  }
+
+  .pageSwitchItem {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .pageSwitchItem span {
+    opacity: 0.7;
+  }
+
+  .pageSwitchActive {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  .pageSwitchSwap {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 999px;
+    color: var(--text);
+    cursor: pointer;
   }
 
   .pageStatus {

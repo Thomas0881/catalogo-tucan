@@ -301,6 +301,8 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
             onLinks={openLinks}
             update={update}
             status={state.status}
+            sectionPages={view.mobile ? slide.section.pages : undefined}
+            onShowPage={(pageId) => goToSection(slide.section.id, pageId)}
           />
           {panel && <div className={styles.scrim} onClick={() => setPanel(null)} aria-hidden="true" />}
         </>
