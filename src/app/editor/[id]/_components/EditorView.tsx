@@ -12,6 +12,7 @@ import { compressImage } from "@/lib/catalog/compress";
 import * as edit from "@/lib/catalog/edit";
 import { renameCatalog, uploadImage, type Catalog } from "@/lib/catalog/repo";
 import { Canvas } from "./Canvas";
+import { DownloadDialog } from "./DownloadDialog";
 import { EditBar } from "./EditBar";
 import { EditorDialogs, type DialogState } from "./EditorDialogs";
 import { Filmstrip } from "./Filmstrip";
@@ -43,6 +44,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
   const [meta, setMeta] = useState({ title: catalog.title, published: catalog.published, slug: catalog.slug });
   const [panelOpen, setPanelOpen] = useState(false);
   const [studio, setStudio] = useState<StudioTarget | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   const slide = view.slide;
 
@@ -147,7 +149,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (studio) return; // the studio handles its own keys
+      if (studio || downloading) return; // the studio and the download dialog handle their own keys
       const mod = event.metaKey || event.ctrlKey;
       const key = event.key.toLowerCase();
       if (mod && key === "e") {
@@ -182,7 +184,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [block, dialog, leave, state, studio, update, view]);
+  }, [block, dialog, downloading, leave, state, studio, update, view]);
 
   // ── Catalog-level actions ──
 
@@ -233,6 +235,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
         onUndo={state.undo}
         onRedo={state.redo}
         onDone={() => void leave()}
+        onDownload={() => setDownloading(true)}
         moreItems={moreItems}
         panelOpen={panelOpen}
         onTogglePanel={() => setPanelOpen((open) => !open)}
@@ -329,6 +332,8 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
           }}
         />
       )}
+
+      {downloading && <DownloadDialog title={meta.title} accent={catalog.accent} data={data} onClose={() => setDownloading(false)} />}
 
       <EditorDialogs
         dialog={dialog}

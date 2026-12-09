@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Ellipsis, PanelLeft, PencilLine, Redo2, Undo2 } from "lucide-react";
+import { Check, Download, Ellipsis, PanelLeft, PencilLine, Redo2, Undo2 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Menu, type MenuItem } from "@/components/ui/Menu";
 import { cx } from "@/lib/cx";
@@ -21,6 +21,7 @@ interface Props {
   onUndo: () => void;
   onRedo: () => void;
   onDone: () => void;
+  onDownload: () => void;
   moreItems: MenuItem[];
   panelOpen: boolean;
   onTogglePanel: () => void;
@@ -64,6 +65,9 @@ export function EditBar(props: Props) {
       </button>
       <button type="button" className={cx(styles.barButton, styles.iconOnly)} onClick={props.onRedo} disabled={!props.canRedo} aria-label="Rehacer" title="Rehacer (⌘⇧Z)">
         <Redo2 size={15} />
+      </button>
+      <button type="button" className={styles.barButton} onClick={props.onDownload} aria-label="Descargar" title="Descargar el visor en un ZIP">
+        <Download size={15} /> <span className={styles.barLabel}>Descargar</span>
       </button>
       <ThemeToggle size={32} />
       <Menu label="Más opciones" trigger={<Ellipsis size={15} />} items={props.moreItems} className={styles.more} />

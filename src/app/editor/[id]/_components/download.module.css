@@ -1,0 +1,107 @@
+/* «Modal Nombre del ZIP» of the .pen (board «Diálogos»). */
+
+.field {
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  transition: border-color 0.15s ease;
+}
+
+.input:focus-within {
+  border-color: var(--accent);
+}
+
+.input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+}
+
+.ext {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.preview svg {
+  flex-shrink: 0;
+}
+
+.progress {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.note,
+.error {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.note {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
