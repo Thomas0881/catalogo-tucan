@@ -50,6 +50,7 @@ function measure(container: HTMLElement, attr: string, within?: string) {
 
 export function useFlip(container: RefObject<HTMLElement | null>, attr: string, trigger: unknown, { resize = false, enter = false, within }: Options = {}) {
   const last = useRef<Map<string, Box> | null>(null);
+  const lastTrigger = useRef<unknown>(undefined);
 
   // Keep the last positions current when the container resizes (no animation).
   useLayoutEffect(() => {
@@ -62,13 +63,17 @@ export function useFlip(container: RefObject<HTMLElement | null>, attr: string, 
     return () => observer.disconnect();
   }, [container, attr, within]);
 
+  // Measures after every render, so positions are always fresh, but only
+  // animates when `trigger` changed.
   useLayoutEffect(() => {
     const el = container.current;
     if (!el) return;
     const before = last.current;
     const after = measure(el, attr, within);
     last.current = after;
-    if (!before || reducedMotion()) return;
+    const changed = !Object.is(lastTrigger.current, trigger);
+    lastTrigger.current = trigger;
+    if (!before || !changed || reducedMotion()) return;
 
     const kept = [...after.keys()].some((key) => before.has(key));
     if (!kept) return; // a whole new set (another section): nothing to relate
@@ -97,6 +102,5 @@ export function useFlip(container: RefObject<HTMLElement | null>, attr: string, 
         { duration: DURATION, easing: EASE },
       );
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the content changes
-  }, [trigger]);
+  });
 }

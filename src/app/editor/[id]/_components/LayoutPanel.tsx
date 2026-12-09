@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { LayoutThumb } from "@/components/catalog/LayoutThumb";
 import { cx } from "@/lib/cx";
 import * as edit from "@/lib/catalog/edit";
 import { LAYOUT_CELLS } from "@/lib/catalog/normalize";
 import { formatSize, slotSizes } from "@/lib/catalog/render";
+import { canResize, resolveSplit } from "@/lib/catalog/split";
 import type { Block, CatalogData, Page, ProductsBlock, TextBlock } from "@/lib/catalog/types";
 import { useFlip } from "@/lib/useFlip";
 import styles from "./editor.module.css";
@@ -40,7 +41,7 @@ export function LayoutPanel({ className, page, pageNumber, side, selectedBlockId
 
   // Ideal sizes of a layout's slots, e.g. «596×1560 · 596×780».
   const variantSizes = (layout: Page["layout"]) => {
-    const preview: Page = { ...page, layout, blocks: Array.from({ length: LAYOUT_CELLS[layout] }, (_, i) => ({ ...page.blocks[0], id: `p${i}` }) as Block) };
+    const preview: Page = { ...page, split: undefined, layout, blocks: Array.from({ length: LAYOUT_CELLS[layout] }, (_, i) => ({ ...page.blocks[0], id: `p${i}` }) as Block) };
     return [...new Set(Object.values(slotSizes(preview)).map((s) => `${s.w}×${s.h}`))].join(" · ");
   };
 
@@ -82,7 +83,7 @@ export function LayoutPanel({ className, page, pageNumber, side, selectedBlockId
                 role="radio"
                 aria-checked={option.id === page.layout}
                 className={cx(styles.variant, option.id === page.layout && styles.variantActive)}
-                onClick={() => setLayout(option.id)}
+                onClick={() => option.id !== page.layout && setLayout(option.id)}
               >
                 <LayoutThumb layout={option.id} className={styles.variantThumb} />
                 <span className={styles.variantLabel}>{option.label}</span>
@@ -92,6 +93,8 @@ export function LayoutPanel({ className, page, pageNumber, side, selectedBlockId
           </div>
         </>
       )}
+
+      {canResize(page) && <SplitRow page={page} update={update} />}
 
       <hr className={styles.panelSep} />
 
@@ -264,5 +267,28 @@ function SlotList({ page, children }: { page: Page; children: ReactNode }) {
     <ol ref={ref} className={styles.slots}>
       {children}
     </ol>
+  );
+}
+
+/** Custom proportions of the slots, with a way back to the default. */
+function SplitRow({ page, update }: { page: Page; update: Update }) {
+  const custom = resolveSplit(page).custom;
+  return (
+    <div className={styles.splitRow}>
+      <div className={styles.splitText}>
+        <span className={styles.eyebrow}>Proporciones</span>
+        <span className={styles.splitState}>{custom ? "Personalizadas" : "Iguales"}</span>
+        <span className={styles.splitHint}>Arrastra las líneas entre los espacios para cambiarlas.</span>
+      </div>
+      <button
+        type="button"
+        className={styles.splitReset}
+        onClick={() => update((d) => edit.resetSplit(d, page.id))}
+        disabled={!custom}
+        title="Volver a las proporciones de la distribución"
+      >
+        <RotateCcw size={13} /> Restablecer
+      </button>
+    </div>
   );
 }

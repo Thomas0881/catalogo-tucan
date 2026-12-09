@@ -81,22 +81,47 @@
   var fitLayers = [];
   var resizer = "ResizeObserver" in window ? new ResizeObserver(function () { fitLayers.forEach(function (fit) { fit(); }); }) : null;
 
+  // Custom proportions of the slots (src/lib/catalog/split.ts): shares of
+  // each column and row, only on pages made of images.
+  function splitOf(page, list) {
+    var n = list.length;
+    var split = page.split;
+    if (n < 2 || !split || !list.every(function (b) { return b.type === "image"; })) return null;
+    var counts = { cols: 0, rows: n };
+    if (page.layout === "columns") counts = { cols: n, rows: 0 };
+    else if (page.layout === "grid") counts = { cols: 2, rows: Math.ceil(n / 2) > 1 ? Math.ceil(n / 2) : 0 };
+    else if (page.layout === "feature-left" || page.layout === "feature-right") counts = { cols: 2, rows: n > 2 ? n - 1 : 0 };
+    var ok = function (t, len) { return Array.isArray(t) && len > 1 && t.length === len && t.every(function (v) { return v > 0; }); };
+    return { cols: ok(split.cols, counts.cols) ? split.cols : null, rows: ok(split.rows, counts.rows) ? split.rows : null };
+  }
+
+  var fr = function (t) { return t.map(function (f) { return "minmax(0, " + f + "fr)"; }).join(" "); };
+
   function renderPage(page) {
     var article = el("article", "page");
     var blocks = el("div", "blocks layout-" + (page.layout || "single"));
     article.appendChild(blocks);
     var list = Array.isArray(page.blocks) ? page.blocks : [];
+    var split = splitOf(page, list);
+    var grow = function (node, share) { if (share) node.style.flexGrow = String(share); return node; };
     if (page.layout === "feature-left" || page.layout === "feature-right") {
       var main = el("div", "feature-main");
+      if (split && split.cols) main.style.flexGrow = String(split.cols[0]);
       list.slice(0, 1).forEach(function (b) { main.appendChild(renderBlock(b)); });
       blocks.appendChild(main);
       if (list.length > 1) {
         var side = el("div", "feature-side");
-        list.slice(1).forEach(function (b) { side.appendChild(renderBlock(b)); });
+        if (split && split.cols) side.style.flexGrow = String(split.cols[1]);
+        list.slice(1).forEach(function (b, i) { side.appendChild(grow(renderBlock(b), split && split.rows && split.rows[i])); });
         blocks.appendChild(side);
       }
     } else {
-      list.forEach(function (b) { blocks.appendChild(renderBlock(b)); });
+      if (split && (page.layout === "columns" || page.layout === "grid")) {
+        if (split.cols) blocks.style.gridTemplateColumns = fr(split.cols);
+        if (split.rows) blocks.style.gridTemplateRows = fr(split.rows);
+      }
+      var stacked = page.layout !== "columns" && page.layout !== "grid";
+      list.forEach(function (b, i) { blocks.appendChild(grow(renderBlock(b), stacked && split && split.rows && split.rows[i])); });
     }
     return article;
   }

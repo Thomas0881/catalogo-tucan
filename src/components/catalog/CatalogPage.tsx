@@ -4,6 +4,7 @@ import { ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { formatSize, safeUrl, slotSizes, type SlotSize } from "@/lib/catalog/render";
+import { canResize, resolveSplit } from "@/lib/catalog/split";
 import type { Block, Hotspot, ImageBlock, Page, ProductItem, ProductsBlock, TextBlock } from "@/lib/catalog/types";
 import styles from "./CatalogPage.module.css";
 
@@ -18,29 +19,54 @@ export interface CatalogPageProps {
   priority?: boolean;
   /** Editor overlay per block, e.g. selection outline or drop target. */
   renderBlockOverlay?: (block: Block) => ReactNode;
+  /** Editor overlay over the whole page, e.g. the handles that resize slots. */
+  pageOverlay?: ReactNode;
 }
 
+const fr = (tracks: number[]) => tracks.map((f) => `minmax(0, ${f}fr)`).join(" ");
+
 /** One catalog page at the 596 × 780 template ratio; text scales with its width. */
-export function CatalogPage({ page, accent, showEmpty = false, className, priority = false, renderBlockOverlay }: CatalogPageProps) {
+export function CatalogPage({ page, accent, showEmpty = false, className, priority = false, renderBlockOverlay, pageOverlay }: CatalogPageProps) {
   const sizes = slotSizes(page);
-  const render = (block: Block) => (
-    <BlockView key={block.id} block={block} size={sizes[block.id]} showEmpty={showEmpty} priority={priority} overlay={renderBlockOverlay?.(block)} />
-  );
   const feature = page.layout === "feature-left" || page.layout === "feature-right";
+  // Custom proportions (only on pages made of images; see split.ts).
+  const split = page.split && canResize(page) ? resolveSplit(page) : null;
+  const grow = (i: number) => {
+    if (!split?.rows) return undefined;
+    if (feature) return i > 0 ? split.rows[i - 1] : undefined;
+    return page.layout === "stack" || page.layout === "single" ? split.rows[i] : undefined;
+  };
+  const render = (block: Block) => {
+    const i = page.blocks.indexOf(block);
+    return (
+      <BlockView key={block.id} block={block} size={sizes[block.id]} grow={grow(i)} showEmpty={showEmpty} priority={priority} overlay={renderBlockOverlay?.(block)} />
+    );
+  };
   const style = accent ? ({ "--catalog-accent": accent } as CSSProperties) : undefined;
+  const tracks: CSSProperties | undefined =
+    split && (page.layout === "columns" || page.layout === "grid")
+      ? { gridTemplateColumns: split.cols ? fr(split.cols) : undefined, gridTemplateRows: split.rows ? fr(split.rows) : undefined }
+      : undefined;
 
   return (
     <article className={cx(styles.page, className)} data-page-id={page.id} style={style}>
-      <div className={cx(styles.blocks, styles[page.layout])}>
+      <div className={cx(styles.blocks, styles[page.layout])} style={tracks}>
         {feature ? (
           <>
-            <div className={styles.featureMain}>{page.blocks.slice(0, 1).map(render)}</div>
-            {page.blocks.length > 1 && <div className={styles.featureSide}>{page.blocks.slice(1).map(render)}</div>}
+            <div className={styles.featureMain} style={split?.cols ? { flexGrow: split.cols[0] } : undefined}>
+              {page.blocks.slice(0, 1).map(render)}
+            </div>
+            {page.blocks.length > 1 && (
+              <div className={styles.featureSide} style={split?.cols ? { flexGrow: split.cols[1] } : undefined}>
+                {page.blocks.slice(1).map(render)}
+              </div>
+            )}
           </>
         ) : (
           page.blocks.map(render)
         )}
       </div>
+      {pageOverlay}
     </article>
   );
 }
@@ -48,15 +74,17 @@ export function CatalogPage({ page, accent, showEmpty = false, className, priori
 interface BlockViewProps {
   block: Block;
   size?: SlotSize;
+  /** Share of the page's height (flex-grow) when the page has custom proportions. */
+  grow?: number;
   showEmpty: boolean;
   priority: boolean;
   overlay?: ReactNode;
 }
 
-function BlockView({ block, size, showEmpty, priority, overlay }: BlockViewProps) {
+function BlockView({ block, size, grow, showEmpty, priority, overlay }: BlockViewProps) {
   if (block.type === "products") return <ProductsView block={block} overlay={overlay} />;
   if (block.type === "text") return <TextView block={block} overlay={overlay} />;
-  return <ImageView block={block} size={size} showEmpty={showEmpty} priority={priority} overlay={overlay} />;
+  return <ImageView block={block} size={size} grow={grow} showEmpty={showEmpty} priority={priority} overlay={overlay} />;
 }
 
 function TextView({ block, overlay }: { block: TextBlock; overlay?: ReactNode }) {
@@ -121,7 +149,21 @@ function ProductCard({ item }: { item: ProductItem }) {
   );
 }
 
-function ImageView({ block, size, showEmpty, priority, overlay }: { block: ImageBlock; size?: SlotSize; showEmpty: boolean; priority: boolean; overlay?: ReactNode }) {
+function ImageView({
+  block,
+  size,
+  grow,
+  showEmpty,
+  priority,
+  overlay,
+}: {
+  block: ImageBlock;
+  size?: SlotSize;
+  grow?: number;
+  showEmpty: boolean;
+  priority: boolean;
+  overlay?: ReactNode;
+}) {
   const item = block.items[0];
   const spots = item.hotspots.filter((spot) => safeUrl(spot.url));
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -156,7 +198,7 @@ function ImageView({ block, size, showEmpty, priority, overlay }: { block: Image
   }, [contain, item.src, spots.length]);
 
   return (
-    <div ref={wrapRef} className={cx(styles.block, styles.image)} data-block-id={block.id}>
+    <div ref={wrapRef} className={cx(styles.block, styles.image)} data-block-id={block.id} style={grow ? { flexGrow: grow } : undefined}>
       {item.src ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- user images from Storage, any size */}

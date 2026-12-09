@@ -65,12 +65,20 @@ export interface TextBlock extends BlockBase {
 
 export type Block = ImageBlock | ProductsBlock | TextBlock;
 
+/** Custom proportions of the layout's tracks, as fractions (see split.ts). */
+export interface PageSplit {
+  cols?: number[];
+  rows?: number[];
+}
+
 export interface Page {
   id: string;
   title: string;
   subtitle: string;
   layout: Layout;
   blocks: Block[];
+  /** Absent: every slot of the layout gets an equal share. */
+  split?: PageSplit;
 }
 
 export interface Section {

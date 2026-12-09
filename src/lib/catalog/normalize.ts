@@ -1,7 +1,6 @@
 // Port of legacy `catalog-state.js` (normalize and factories). Turns any stored
 // or imported value into a valid CatalogData, so the editor and the viewer
-// never deal with missing fields. Kept free of runtime imports so `node --test`
-// can load it as is.
+// never deal with missing fields.
 import type {
   Block,
   CatalogData,
@@ -14,6 +13,7 @@ import type {
   ProductItem,
   Section,
 } from "./types";
+import { normalizeSplit } from "./split.ts";
 
 export const VERSION = 1;
 export const DEFAULT_TITLE = "Sin título";
@@ -149,12 +149,14 @@ export function normalizePage(value: unknown): Page {
   // A single full-page image looks the same as "single"; name it that way so
   // the template does not ask for a second slot.
   if (layout === "stack" && blocks.length <= 1) layout = "single";
+  const split = normalizeSplit(raw.split);
   return withTemplate({
     id: str(raw.id) || uid("pg"),
     title: str(raw.title),
     subtitle: str(raw.subtitle),
     layout,
     blocks: blocks.map(normalizeBlock),
+    ...(split && { split }),
   });
 }
 

@@ -1,15 +1,17 @@
 "use client";
 
-import { ArrowLeftRight, ImagePlus, Link2, Loader2, Maximize, Minimize, PenLine, Replace, Trash2 } from "lucide-react";
+import { ArrowLeftRight, ImagePlus, Link2, Loader2, Maximize, Minimize, PenLine, Replace, RotateCcw, Trash2 } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { CatalogPage } from "@/components/catalog/CatalogPage";
 import { cx } from "@/lib/cx";
 import * as edit from "@/lib/catalog/edit";
 import { LAYOUT_CELLS } from "@/lib/catalog/normalize";
 import { formatSize, slotSizes } from "@/lib/catalog/render";
+import { resolveSplit } from "@/lib/catalog/split";
 import type { Block, CatalogData, Page } from "@/lib/catalog/types";
 import { DURATION, EASE, reducedMotion, useFlip } from "@/lib/useFlip";
 import type { Selection } from "./EditorView";
+import { SplitHandles } from "./SplitHandles";
 import styles from "./editor.module.css";
 
 interface Props {
@@ -55,10 +57,15 @@ export function Canvas({ slideKey, position, pages, accent, pageNumbers, selecti
 
   // Pages that swap places and slots that move or resize glide to their new
   // place; a picture that changes (swap, upload) fades in.
+  // While a border is dragged the slots follow the pointer: no animation.
+  const [resizing, setResizing] = useState(false);
   const canvasRef = useRef<HTMLElement>(null);
   // Pages are measured within their spread, so the spread sliding in is not a move.
   useFlip(canvasRef, "data-flip-page", pages.map((p) => p.id).join(), { within: "[data-flip-spread]" });
-  useFlip(canvasRef, "data-block-id", pages, { resize: true, enter: true, within: "[data-page-id]" });
+  const slotsKey = pages
+    .map((p) => `${p.id}:${p.layout}:${p.blocks.map((b) => b.id).join(",")}:${resizing ? "~" : JSON.stringify(p.split ?? null)}`)
+    .join("|");
+  useFlip(canvasRef, "data-block-id", slotsKey, { resize: true, enter: true, within: "[data-page-id]" });
   useImageFade(canvasRef, pages);
 
   // Press on a picture and drag it over another slot to swap them.
@@ -111,6 +118,7 @@ export function Canvas({ slideKey, position, pages, accent, pageNumbers, selecti
         {pages.map((page) => {
           const sizes = slotSizes(page);
           const summary = edit.pageSummary(page);
+          const custom = resolveSplit(page).custom;
           return (
             <div key={page.id} className={styles.pageColumn} data-flip-page={page.id}>
               <CatalogPage
@@ -118,6 +126,7 @@ export function Canvas({ slideKey, position, pages, accent, pageNumbers, selecti
                 accent={accent}
                 className={cx(styles.page, selection.pageId === page.id && pages.length > 1 && styles.pageActive)}
                 priority
+                pageOverlay={<SplitHandles page={page} active={selection.pageId === page.id} update={update} onResizing={setResizing} />}
                 renderBlockOverlay={(block) => (
                   <BlockLayer
                     block={block}
@@ -140,6 +149,16 @@ export function Canvas({ slideKey, position, pages, accent, pageNumbers, selecti
               <p className={styles.pageTag}>
                 Pág. {pageNumbers.get(page.id)} · {edit.layoutLabel(page.layout)}
                 {summary.slots > 1 && ` · ${summary.slots} espacios`}
+                {custom && (
+                  <button
+                    type="button"
+                    className={styles.resetSplit}
+                    onClick={() => update((d) => edit.resetSplit(d, page.id))}
+                    title="Volver a las proporciones de la distribución"
+                  >
+                    <RotateCcw size={11} /> Restablecer proporciones
+                  </button>
+                )}
               </p>
             </div>
           );

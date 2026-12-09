@@ -2,6 +2,7 @@
 // returns a new copy (the editor keeps old copies for undo), or the same object
 // when nothing changed.
 import { imageBlock, LAYOUT_CELLS, newPage, uid } from "./normalize.ts";
+import { cleanTracks, trackCount } from "./split.ts";
 import type { Block, CatalogData, Hotspot, ImageBlock, ImageFit, Layout, Page, ProductItem, Section } from "./types.ts";
 
 // ── Labels ──
@@ -111,6 +112,7 @@ const isEmptyImage = (block: Block) => block.type === "image" && !block.items[0]
 export function setLayout(data: CatalogData, pageId: string, layout: Layout): CatalogData {
   return withPage(data, pageId, (page) => {
     page.layout = layout;
+    delete page.split; // a new layout starts with equal slots
     const cells = LAYOUT_CELLS[layout];
     let images = page.blocks.filter((b) => b.type === "image").length;
     for (; images < cells; images += 1) page.blocks.push(imageBlock());
@@ -254,6 +256,29 @@ export function deleteBlock(data: CatalogData, blockId: string): CatalogData {
   if (!found) return data;
   return withPage(data, found.page.id, (page) => {
     page.blocks = page.blocks.filter((b) => b.id !== blockId);
+    delete page.split;
+  });
+}
+
+// ── Proportions ──
+
+/** Sets the share of each column or row of a page (see split.ts). */
+export function setSplit(data: CatalogData, pageId: string, axis: "cols" | "rows", tracks: number[]): CatalogData {
+  const found = findPage(data, pageId);
+  if (!found) return data;
+  const clean = cleanTracks(tracks, trackCount(found.page.layout, found.page.blocks.length)[axis]);
+  if (!clean) return data;
+  return withPage(data, pageId, (page) => {
+    page.split = { ...page.split, [axis]: clean };
+  });
+}
+
+/** Back to the layout's default: every slot gets an equal share. */
+export function resetSplit(data: CatalogData, pageId: string): CatalogData {
+  const found = findPage(data, pageId);
+  if (!found?.page.split) return data;
+  return withPage(data, pageId, (page) => {
+    delete page.split;
   });
 }
 

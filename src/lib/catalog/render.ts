@@ -1,5 +1,6 @@
 // Pure helpers shared by the page renderer, the viewer and the editor.
 // Ported from legacy/catalog-render.js and legacy/catalog-viewer.js.
+import { resolveSplit } from "./split.ts";
 import type { Block, CatalogData, Page, Section } from "./types.ts";
 
 /** Only http(s), mail and phone links ever become clickable anchors. */
@@ -32,28 +33,30 @@ export function slotSizes(page: Page): Record<string, SlotSize> {
     sizes[block.id] = { w: Math.round(w * SHARPNESS), h: Math.round(h * SHARPNESS) };
   };
   if (!n) return sizes;
+  // Shares of each column and row: equal unless the page has its own.
+  const split = resolveSplit(page);
+  const col = (i: number) => split.cols?.[i] ?? 1;
+  const row = (i: number) => split.rows?.[i] ?? 1;
 
   switch (page.layout) {
     case "columns":
-      blocks.forEach((block) => put(block, PAGE_W / n, PAGE_H));
+      blocks.forEach((block, i) => put(block, PAGE_W * col(i), PAGE_H));
       break;
-    case "grid": {
-      const rows = Math.ceil(n / 2);
+    case "grid":
       blocks.forEach((block, i) => {
         const spansRow = i === n - 1 && n % 2 === 1; // a lone last cell takes the whole row
-        put(block, spansRow ? PAGE_W : PAGE_W / 2, PAGE_H / rows);
+        put(block, spansRow ? PAGE_W : PAGE_W * col(i % 2), PAGE_H * row(Math.floor(i / 2)));
       });
       break;
-    }
     case "feature-left":
     case "feature-right":
       blocks.forEach((block, i) => {
-        if (i === 0) put(block, n === 1 ? PAGE_W : PAGE_W / 2, PAGE_H);
-        else put(block, PAGE_W / 2, PAGE_H / (n - 1));
+        if (i === 0) put(block, n === 1 ? PAGE_W : PAGE_W * col(0), PAGE_H);
+        else put(block, PAGE_W * col(1), PAGE_H * (n > 2 ? row(i - 1) : 1));
       });
       break;
     default: // single / stack: full width, height shared
-      blocks.forEach((block) => put(block, PAGE_W, PAGE_H / n));
+      blocks.forEach((block, i) => put(block, PAGE_W, PAGE_H * row(i)));
   }
   return sizes;
 }

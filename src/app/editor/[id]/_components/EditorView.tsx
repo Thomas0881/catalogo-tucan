@@ -150,6 +150,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (studio || downloading) return; // the studio and the download dialog handle their own keys
+      if (event.defaultPrevented) return; // already handled (e.g. a slot border moved with the arrows)
       const mod = event.metaKey || event.ctrlKey;
       const key = event.key.toLowerCase();
       if (mod && key === "e") {
