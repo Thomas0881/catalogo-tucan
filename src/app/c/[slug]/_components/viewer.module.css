@@ -13,7 +13,6 @@
   background: var(--glass-strong);
   border: 1px solid var(--glass-stroke);
   backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
   box-shadow: 0 16px 44px #00000024;
 }
 

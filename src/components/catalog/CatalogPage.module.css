@@ -265,7 +265,6 @@
   color: #fff;
   box-shadow: 0 0 0 4px #ffffff40;
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   animation: pulse 2.4s ease-in-out infinite;
 }
 
@@ -289,7 +288,6 @@
   background: #ffffffb8;
   border: 1px solid #ffffffe6;
   backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
   box-shadow: 0 8px 24px #00000029;
   color: #0a0a0a;
   white-space: nowrap;

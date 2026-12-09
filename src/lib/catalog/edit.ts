@@ -2,7 +2,7 @@
 // returns a new copy (the editor keeps old copies for undo), or the same object
 // when nothing changed.
 import { imageBlock, LAYOUT_CELLS, newPage, uid } from "./normalize.ts";
-import type { Block, CatalogData, ImageBlock, ImageFit, Layout, Page, ProductItem, Section } from "./types.ts";
+import type { Block, CatalogData, Hotspot, ImageBlock, ImageFit, Layout, Page, ProductItem, Section } from "./types.ts";
 
 // ── Labels ──
 
@@ -204,6 +204,13 @@ export function setImage(data: CatalogData, blockId: string, src: string, alt = 
 }
 
 export const clearImage = (data: CatalogData, blockId: string) => setImage(data, blockId, "");
+
+/** Replaces the product links of an image slot. */
+export function setHotspots(data: CatalogData, blockId: string, hotspots: Hotspot[]): CatalogData {
+  return withBlock(data, blockId, (block) => {
+    if (block.type === "image") block.items[0].hotspots = structuredClone(hotspots);
+  });
+}
 
 export function setFit(data: CatalogData, blockId: string, fit: ImageFit): CatalogData {
   const found = findBlock(data, blockId);

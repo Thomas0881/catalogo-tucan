@@ -30,6 +30,7 @@ Se migra a **Next.js 16 (App Router, TypeScript, `src/`) + Supabase** (Postgres,
   - `src/components/catalog/CatalogPage`: render de una página en React (port de `catalog-render.js`): layouts, bloques image/products/text y hotspots con el estilo del .pen. `showEmpty` muestra las celdas vacías con su tamaño ideal (para el editor) y `renderBlockOverlay` permite dibujar encima de cada bloque.
   - `src/components/catalog/useSlides`: diapositivas y posición actual (sección por diapositiva en escritorio, página en móvil ≤768px; la posición se guarda en `sessionStorage` `tucan-view` por catálogo).
   - Clase global `.sr-only` en `globals.css`.
+  - `backdrop-filter`: escribir solo la propiedad sin prefijo. Si se agrega también `-webkit-backdrop-filter`, el minificador deja solo la prefijada y Chrome no difumina.
   - Iconos: `lucide-react`, la misma librería del .pen.
   - Helper `cx` en `src/lib/cx.ts`.
 - Pantallas de auth: `src/app/(auth)/layout.tsx` monta el fondo, el hero (`_components/AuthHero`, cuyo título depende de la ruta), las tarjetas flotantes y la tarjeta (`_components/AuthCard`, con el selector Login/Registro). Las páginas solo renderizan su formulario de `forms.tsx`. Google usa `signInWithGoogle`: si el proveedor no está activo en Supabase (lo consulta en `/auth/v1/settings`), muestra un aviso en vez de fallar. Fotos de las tarjetas: `public/auth/` (Unsplash).
@@ -40,7 +41,9 @@ Se migra a **Next.js 16 (App Router, TypeScript, `src/`) + Supabase** (Postgres,
   - Piezas: `EditBar` (Listo, sección, estado, deshacer, tema, menú), `LayoutPanel` (cantidad de imágenes, variante, espacios; edita bloques de texto y productos si los hay), `Canvas` (páginas con `CatalogPage` y una capa por bloque: seleccionar, subir, soltar archivos, arrastrar una foto sobre otra para intercambiarlas, barra contextual), `Filmstrip` (secciones, insertar entre ellas, arrastrar para reordenar) y `EditorDialogs` (Nueva sección, Sección, «¿Qué quieres borrar?» con `ChoiceDialog`, confirmaciones, renombrar).
   - Imágenes: `compressImage` (`src/lib/catalog/compress.ts`, WebP de hasta 2000 px) y `uploadImage` desde el navegador.
   - Atajos: ⌘E sale, ⌘Z/⌘⇧Z, ← → y ⌫ quita la imagen seleccionada. Bajo 1100 px el panel se abre con un botón; bajo 768 px hay una página por diapositiva.
-  - Pendiente: estudio de enlaces (hotspots) y descarga ZIP.
+  - Estudio de enlaces (`HotspotStudio`, diseño «Estudio · Enlaces de productos»): se abre con «Enlaces» en la barra contextual de una imagen. Dibujar, mover y redimensionar zonas (también con flechas; Alt redimensiona), zoom, nombre y link por zona con validación, y «Detectar con IA». Trabaja sobre una copia y solo al guardar hace `edit.setHotspots` (un paso de deshacer). Lógica pura en `src/lib/catalog/hotspots.ts` (`checkUrl`, geometría, `toDetections`, `freshZones`, `cleanSpots`), con tests.
+  - Detección: `src/lib/catalog/detect.ts` importa TF.js (`tfjs-core`, backends webgl/cpu, `tfjs-converter`) y `coco-ssd` con `import()` al primer uso, así no entran en el bundle del editor. Los pesos del modelo (~25 MB) se bajan del CDN de Google. Las personas se ignoran.
+  - Pendiente: descarga ZIP.
 - Inicio (`src/app/inicio/`, diseño «Inicio · Escritorio»):
   - `page.tsx` (servidor) lee el perfil, `listCatalogs` y `listTemplates`, y se los pasa a `_components/HomeView` (cliente).
   - `HomeView` maneja la búsqueda (⌘K/Ctrl+K), la vista de cuadrícula o lista, los filtros de plantillas y los diálogos. Llama a las Server Actions de `src/lib/catalog/actions.ts`.

@@ -34,7 +34,6 @@
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   border: 1px solid var(--glass-stroke);
   backdrop-filter: blur(50px);
-  -webkit-backdrop-filter: blur(50px);
   box-shadow: 0 30px 80px #00000038;
 }
 

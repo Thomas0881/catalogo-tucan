@@ -15,6 +15,7 @@ import { Canvas } from "./Canvas";
 import { EditBar } from "./EditBar";
 import { EditorDialogs, type DialogState } from "./EditorDialogs";
 import { Filmstrip } from "./Filmstrip";
+import { HotspotStudio, type StudioTarget } from "./HotspotStudio";
 import { LayoutPanel } from "./LayoutPanel";
 import { useEditorState } from "./useEditorState";
 import styles from "./editor.module.css";
@@ -41,6 +42,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
   const [error, setError] = useState<string | null>(null);
   const [meta, setMeta] = useState({ title: catalog.title, published: catalog.published, slug: catalog.slug });
   const [panelOpen, setPanelOpen] = useState(false);
+  const [studio, setStudio] = useState<StudioTarget | null>(null);
 
   const slide = view.slide;
 
@@ -114,6 +116,25 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
     fileInput.current?.click();
   }, []);
 
+  // ── Product links ──
+
+  const openLinks = useCallback(
+    (blockId: string) => {
+      const found = edit.findBlock(data, blockId);
+      if (found?.block.type !== "image" || !found.block.items[0].src) return;
+      const sectionIndex = data.sections.findIndex((s) => s.pages.some((p) => p.id === found.page.id));
+      const slot = found.page.blocks.filter((b) => b.type === "image").indexOf(found.block) + 1;
+      const item = found.block.items[0];
+      setStudio({
+        blockId,
+        src: item.src,
+        hotspots: item.hotspots,
+        context: `${edit.sectionLabel(sectionIndex)} · Pág. ${pageNumbers.get(found.page.id) ?? 1} · Imagen ${slot}`,
+      });
+    },
+    [data, pageNumbers],
+  );
+
   // ── Leaving ──
 
   const leave = useCallback(async () => {
@@ -126,6 +147,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if (studio) return; // the studio handles its own keys
       const mod = event.metaKey || event.ctrlKey;
       const key = event.key.toLowerCase();
       if (mod && key === "e") {
@@ -160,7 +182,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [block, dialog, leave, state, update, view]);
+  }, [block, dialog, leave, state, studio, update, view]);
 
   // ── Catalog-level actions ──
 
@@ -248,6 +270,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
             onPick={pickFile}
             onDropFile={(blockId, file) => void upload({ blockId }, file)}
             onSwapPages={() => update((d) => edit.swapPages(d, slide.section.id))}
+            onLinks={openLinks}
             update={update}
           />
         </>
@@ -294,6 +317,18 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
           if (file && uploadTarget.current) void upload(uploadTarget.current, file);
         }}
       />
+
+      {studio && (
+        <HotspotStudio
+          key={studio.blockId}
+          target={studio}
+          onClose={() => setStudio(null)}
+          onSave={(hotspots) => {
+            update((d) => edit.setHotspots(d, studio.blockId, hotspots));
+            setStudio(null);
+          }}
+        />
+      )}
 
       <EditorDialogs
         dialog={dialog}

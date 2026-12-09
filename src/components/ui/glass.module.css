@@ -3,7 +3,6 @@
   background: var(--glass);
   border: 1px solid var(--glass-stroke);
   backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
   box-shadow: 0 16px 40px #0000001f;
 }
 
@@ -11,7 +10,6 @@
   background: var(--glass-strong);
   border: 1px solid var(--glass-stroke);
   backdrop-filter: blur(50px);
-  -webkit-backdrop-filter: blur(50px);
   box-shadow: 0 30px 80px #00000038;
 }
 
@@ -20,6 +18,5 @@
   background: var(--glass-strong);
   border: 1px solid var(--glass-stroke);
   backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
   box-shadow: 0 12px 36px #0000001a;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ImagePlus, Loader2, Maximize, Minimize, PenLine, Replace, Trash2 } from "lucide-react";
+import { ArrowLeftRight, ImagePlus, Link2, Loader2, Maximize, Minimize, PenLine, Replace, Trash2 } from "lucide-react";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CatalogPage } from "@/components/catalog/CatalogPage";
 import { cx } from "@/lib/cx";
@@ -21,6 +21,7 @@ interface Props {
   onPick: (target: { blockId: string }) => void;
   onDropFile: (blockId: string, file: File) => void;
   onSwapPages: () => void;
+  onLinks: (blockId: string) => void;
   update: (change: (data: CatalogData) => CatalogData, key?: string) => void;
 }
 
@@ -35,7 +36,7 @@ interface Drag {
 }
 
 /** The spread being edited: pages with an editing layer over each block. */
-export function Canvas({ pages, accent, pageNumbers, selection, uploading, onSelect, onPick, onDropFile, onSwapPages, update }: Props) {
+export function Canvas({ pages, accent, pageNumbers, selection, uploading, onSelect, onPick, onDropFile, onSwapPages, onLinks, update }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   // A drag ends with a click on the slot it started from; that click is ignored.
   const swallowClick = useRef(false);
@@ -107,6 +108,7 @@ export function Canvas({ pages, accent, pageNumbers, selection, uploading, onSel
                     onPointerDown={(event) => startDrag(event, block)}
                     onPick={() => onPick({ blockId: block.id })}
                     onDropFile={(file) => onDropFile(block.id, file)}
+                    onLinks={() => onLinks(block.id)}
                     update={update}
                   />
                 )}
@@ -145,11 +147,12 @@ interface LayerProps {
   onPointerDown: (event: ReactPointerEvent) => void;
   onPick: () => void;
   onDropFile: (file: File) => void;
+  onLinks: () => void;
   update: (change: (data: CatalogData) => CatalogData) => void;
 }
 
 /** Editing layer over one block: select, drop a file, upload, context bar. */
-function BlockLayer({ block, index, page, size, selected, uploading, dropTarget, dragSource, onSelect, onPointerDown, onPick, onDropFile, update }: LayerProps) {
+function BlockLayer({ block, index, page, size, selected, uploading, dropTarget, dragSource, onSelect, onPointerDown, onPick, onDropFile, onLinks, update }: LayerProps) {
   const [fileOver, setFileOver] = useState(false);
   const isImage = block.type === "image";
   const src = isImage ? block.items[0].src : "";
@@ -209,6 +212,12 @@ function BlockLayer({ block, index, page, size, selected, uploading, dropTarget,
               <button type="button" onClick={onPick}>
                 <Replace size={14} /> {src ? "Reemplazar" : "Subir"}
               </button>
+              {src && (
+                <button type="button" onClick={onLinks} title="Enlaces de productos">
+                  <Link2 size={14} /> Enlaces
+                  {block.items[0].hotspots.length > 0 && <span className={styles.contextCount}>{block.items[0].hotspots.length}</span>}
+                </button>
+              )}
               {src && (
                 <button
                   type="button"
