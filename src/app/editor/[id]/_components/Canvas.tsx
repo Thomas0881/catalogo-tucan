@@ -1,17 +1,21 @@
 "use client";
 
 import { ArrowLeftRight, ImagePlus, Link2, Loader2, Maximize, Minimize, PenLine, Replace, Trash2 } from "lucide-react";
-import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { CatalogPage } from "@/components/catalog/CatalogPage";
 import { cx } from "@/lib/cx";
 import * as edit from "@/lib/catalog/edit";
 import { LAYOUT_CELLS } from "@/lib/catalog/normalize";
 import { formatSize, slotSizes } from "@/lib/catalog/render";
 import type { Block, CatalogData, Page } from "@/lib/catalog/types";
+import { DURATION, EASE, reducedMotion, useFlip } from "@/lib/useFlip";
 import type { Selection } from "./EditorView";
 import styles from "./editor.module.css";
 
 interface Props {
+  /** The slide on screen; a new one slides in from the side it comes from. */
+  slideKey: string;
+  position: number;
   pages: Page[];
   accent: string;
   pageNumbers: Map<string, number>;
@@ -36,10 +40,26 @@ interface Drag {
 }
 
 /** The spread being edited: pages with an editing layer over each block. */
-export function Canvas({ pages, accent, pageNumbers, selection, uploading, onSelect, onPick, onDropFile, onSwapPages, onLinks, update }: Props) {
+export function Canvas({ slideKey, position, pages, accent, pageNumbers, selection, uploading, onSelect, onPick, onDropFile, onSwapPages, onLinks, update }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   // A drag ends with a click on the slot it started from; that click is ignored.
   const swallowClick = useRef(false);
+
+  // Direction of the last slide change: 1 forward, -1 back.
+  const [lastPosition, setLastPosition] = useState(position);
+  const [direction, setDirection] = useState(0);
+  if (position !== lastPosition) {
+    setLastPosition(position);
+    setDirection(position > lastPosition ? 1 : -1);
+  }
+
+  // Pages that swap places and slots that move or resize glide to their new
+  // place; a picture that changes (swap, upload) fades in.
+  const canvasRef = useRef<HTMLElement>(null);
+  // Pages are measured within their spread, so the spread sliding in is not a move.
+  useFlip(canvasRef, "data-flip-page", pages.map((p) => p.id).join(), { within: "[data-flip-spread]" });
+  useFlip(canvasRef, "data-block-id", pages, { resize: true, enter: true, within: "[data-page-id]" });
+  useImageFade(canvasRef, pages);
 
   // Press on a picture and drag it over another slot to swap them.
   function startDrag(event: ReactPointerEvent, block: Block) {
@@ -82,13 +102,17 @@ export function Canvas({ pages, accent, pageNumbers, selection, uploading, onSel
   }
 
   return (
-    <section className={styles.canvas} aria-label="Páginas" style={{ "--n": pages.length } as CSSProperties}>
-      <div className={cx(styles.spread, pages.length > 1 && styles.pair)}>
+    <section ref={canvasRef} className={styles.canvas} aria-label="Páginas" style={{ "--n": pages.length } as CSSProperties}>
+      <div
+        key={slideKey}
+        data-flip-spread
+        className={cx(styles.spread, pages.length > 1 && styles.pair, direction > 0 && styles.enterNext, direction < 0 && styles.enterPrev)}
+      >
         {pages.map((page) => {
           const sizes = slotSizes(page);
           const summary = edit.pageSummary(page);
           return (
-            <div key={page.id} className={styles.pageColumn}>
+            <div key={page.id} className={styles.pageColumn} data-flip-page={page.id}>
               <CatalogPage
                 page={page}
                 accent={accent}
@@ -132,6 +156,24 @@ export function Canvas({ pages, accent, pageNumbers, selection, uploading, onSel
       )}
     </section>
   );
+}
+
+/** Fades in the picture of a slot whose image changed since the last render. */
+function useImageFade(container: RefObject<HTMLElement | null>, pages: Page[]) {
+  const last = useRef<Map<string, string> | null>(null);
+  useLayoutEffect(() => {
+    const now = new Map<string, string>();
+    for (const page of pages) for (const block of page.blocks) if (block.type === "image") now.set(block.id, block.items[0].src);
+    const before = last.current;
+    last.current = now;
+    if (!before || reducedMotion() || !container.current) return;
+    for (const [id, src] of now) {
+      if (!src || !before.has(id) || before.get(id) === src) continue;
+      container.current
+        .querySelector<HTMLElement>(`[data-block-id="${CSS.escape(id)}"] img`)
+        ?.animate([{ opacity: 0, transform: "scale(1.04)" }, { opacity: 1, transform: "none" }], { duration: DURATION + 80, easing: EASE });
+    }
+  }, [container, pages]);
 }
 
 interface LayerProps {

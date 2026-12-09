@@ -7,6 +7,7 @@ import { cx } from "@/lib/cx";
 import { sectionLabel } from "@/lib/catalog/edit";
 import { pageImage } from "@/lib/catalog/render";
 import type { Section } from "@/lib/catalog/types";
+import { useFlip } from "@/lib/useFlip";
 import styles from "./editor.module.css";
 
 interface Props {
@@ -25,6 +26,8 @@ export function Filmstrip({ sections, currentSectionId, onOpen, onInsert, onMove
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const strip = useRef<HTMLDivElement>(null);
+  // Reordered sections glide to their new place; new ones fade in.
+  useFlip(strip, "data-flip-section", sections.map((s) => s.id).join(), { enter: true });
 
   useEffect(() => {
     strip.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
@@ -34,7 +37,7 @@ export function Filmstrip({ sections, currentSectionId, onOpen, onInsert, onMove
     <nav className={cx(styles.filmstrip, styles.glass)} aria-label="Secciones">
       <div ref={strip} className={styles.filmScroll}>
         {sections.map((section, index) => (
-          <div key={section.id} className={styles.filmItem}>
+          <div key={section.id} className={styles.filmItem} data-flip-section={section.id}>
             {index > 0 && <InsertGap label={`Insertar sección antes de ${sectionLabel(index)}`} onClick={() => onInsert(index)} />}
             <button
               type="button"

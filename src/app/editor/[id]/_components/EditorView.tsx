@@ -264,6 +264,8 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
             update={update}
           />
           <Canvas
+            slideKey={slide.key}
+            position={view.index}
             pages={slide.pages}
             accent={catalog.accent}
             pageNumbers={pageNumbers}

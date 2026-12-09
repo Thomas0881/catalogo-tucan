@@ -614,6 +614,28 @@ button.done:hover:not(:disabled) {
   margin-left: max(0px, calc(2 * (var(--panel-w) + 48px) - 100vw + var(--n, 1) * var(--page-w)));
 }
 
+/* A new slide comes in from the side it is on: next from the right,
+   previous from the left. */
+.enterNext,
+.enterPrev {
+  animation: enterSlide 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.enterNext {
+  --from: 56px;
+}
+
+.enterPrev {
+  --from: -56px;
+}
+
+@keyframes enterSlide {
+  from {
+    opacity: 0;
+    translate: var(--from) 0;
+  }
+}
+
 .pageColumn {
   display: grid;
   gap: 12px;
@@ -814,6 +836,14 @@ button.done:hover:not(:disabled) {
   background: #0a0a0ab3;
   backdrop-filter: blur(20px);
   box-shadow: 0 8px 24px #00000040;
+  animation: barIn 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes barIn {
+  from {
+    opacity: 0;
+    translate: -50% 6px;
+  }
 }
 
 .contextBar button,
@@ -1219,5 +1249,13 @@ button.done:hover:not(:disabled) {
     bottom: 12px;
     width: auto;
     max-height: 70dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enterNext,
+  .enterPrev,
+  .contextBar {
+    animation: none;
   }
 }

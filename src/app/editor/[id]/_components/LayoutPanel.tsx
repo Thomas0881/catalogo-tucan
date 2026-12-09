@@ -1,13 +1,14 @@
 "use client";
 
 import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { LayoutThumb } from "@/components/catalog/LayoutThumb";
 import { cx } from "@/lib/cx";
 import * as edit from "@/lib/catalog/edit";
 import { LAYOUT_CELLS } from "@/lib/catalog/normalize";
 import { formatSize, slotSizes } from "@/lib/catalog/render";
 import type { Block, CatalogData, Page, ProductsBlock, TextBlock } from "@/lib/catalog/types";
+import { useFlip } from "@/lib/useFlip";
 import styles from "./editor.module.css";
 
 type Update = (change: (data: CatalogData) => CatalogData, key?: string) => void;
@@ -101,7 +102,7 @@ export function LayoutPanel({ className, page, pageNumber, side, selectedBlockId
         </span>
       </div>
 
-      <ol className={styles.slots}>
+      <SlotList page={page}>
         {page.blocks.map((block, index) => {
           const isImage = block.type === "image";
           const src = isImage ? block.items[0].src : "";
@@ -115,6 +116,7 @@ export function LayoutPanel({ className, page, pageNumber, side, selectedBlockId
           return (
             <li
               key={block.id}
+              data-flip-slot={block.id}
               draggable
               onDragStart={(event) => {
                 setDragging(block.id);
@@ -169,7 +171,7 @@ export function LayoutPanel({ className, page, pageNumber, side, selectedBlockId
             </li>
           );
         })}
-      </ol>
+      </SlotList>
 
       {selected?.type === "text" && <TextEditor block={selected} update={update} />}
       {selected?.type === "products" && <ProductsEditor block={selected} uploading={uploading} onPick={onPick} update={update} />}
@@ -251,5 +253,16 @@ function ProductsEditor({ block, uploading, onPick, update }: { block: ProductsB
         <Plus size={14} /> Agregar producto
       </button>
     </section>
+  );
+}
+
+/** The page's slots; reordered ones glide to their new place. */
+function SlotList({ page, children }: { page: Page; children: ReactNode }) {
+  const ref = useRef<HTMLOListElement>(null);
+  useFlip(ref, "data-flip-slot", page.blocks.map((b) => b.id).join(), { enter: true });
+  return (
+    <ol ref={ref} className={styles.slots}>
+      {children}
+    </ol>
   );
 }
