@@ -8,9 +8,10 @@
   overflow: visible;
 }
 
+/* Light scrim: the page stays visible behind the glass. */
 .dialog::backdrop {
-  background: #0000004d;
-  backdrop-filter: blur(4px);
+  background: #0000002e;
+  backdrop-filter: blur(3px);
 }
 
 .dialog[open] {
@@ -31,10 +32,11 @@
   gap: 14px;
   padding: 18px;
   border-radius: 24px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  /* Glass, as the editbar and panels («strong» in glass.module.css). */
+  background: var(--glass-strong);
   border: 1px solid var(--glass-stroke);
-  backdrop-filter: blur(50px);
-  box-shadow: 0 30px 80px #00000038;
+  backdrop-filter: blur(40px) saturate(1.6);
+  box-shadow: 0 30px 80px #00000038, inset 0 1px 0 #ffffff33;
 }
 
 .head {
@@ -66,7 +68,8 @@
   height: 26px;
   border: 0;
   border-radius: 999px;
-  background: var(--soft);
+  background: var(--glass);
+  border: 1px solid var(--glass-stroke);
   color: var(--muted);
   cursor: pointer;
 }
@@ -83,17 +86,18 @@
   align-items: center;
   gap: 12px;
   padding: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-stroke);
   border-radius: 14px;
-  background: transparent;
+  background: var(--glass);
   color: var(--text);
+  transition: background 0.15s ease;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .choice:hover {
-  background: var(--soft);
+  background: var(--glass-strong);
 }
 
 .choice:focus-visible,
@@ -109,7 +113,8 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--soft);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-stroke);
 }
 
 .text {

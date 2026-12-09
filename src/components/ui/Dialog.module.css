@@ -8,9 +8,10 @@
   overflow: visible;
 }
 
+/* Light scrim: the page stays visible behind the glass. */
 .dialog::backdrop {
-  background: #0000004d;
-  backdrop-filter: blur(4px);
+  background: #0000002e;
+  backdrop-filter: blur(3px);
 }
 
 .dialog[open] {
@@ -33,10 +34,11 @@
   gap: 12px;
   padding: 28px 24px 20px;
   border-radius: 28px;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  /* Glass, as the editbar and panels («strong» in glass.module.css). */
+  background: var(--glass-strong);
   border: 1px solid var(--glass-stroke);
-  backdrop-filter: blur(50px);
-  box-shadow: 0 30px 80px #00000038;
+  backdrop-filter: blur(40px) saturate(1.6);
+  box-shadow: 0 30px 80px #00000038, inset 0 1px 0 #ffffff33;
   text-align: center;
 }
 
