@@ -1,5 +1,6 @@
 // Dates in Spanish for the Inicio screen.
 const day = new Intl.DateTimeFormat("es", { day: "2-digit", month: "short", year: "numeric" });
+const shortDay = new Intl.DateTimeFormat("es", { day: "2-digit", month: "short" });
 const today = new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "long" });
 const relative = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
 
@@ -7,6 +8,9 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 
 /** "02 oct 2025" */
 export const formatDay = (iso: string) => day.format(new Date(iso)).replace(/\./g, "");
+
+/** "18 sep" */
+export const formatShortDay = (iso: string) => shortDay.format(new Date(iso)).replace(/./g, "");
 
 /** "Martes, 14 de octubre" */
 export const formatToday = (date = new Date()) => capitalize(today.format(date));

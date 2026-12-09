@@ -939,3 +939,401 @@ img.miniPage {
   display: block;
   object-fit: cover;
 }
+
+/* ── Phone: «Inicio · Compartido Phone» (ohebs) ── */
+.phoneTop,
+.phoneOnly,
+.tabBar {
+  display: none;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.sectionTitle {
+  scroll-margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .screen {
+    display: block;
+    padding: 0 0 calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .sidebar,
+  .greeting,
+  .heroRow {
+    display: none;
+  }
+
+  .main {
+    gap: 22px;
+    padding: 10px 20px 24px;
+  }
+
+  .phoneTop {
+    display: grid;
+    gap: 18px;
+  }
+
+  .phoneHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .workspace {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .workspace > span:first-child {
+    outline: 1px solid #0a0a0a;
+  }
+
+  .workspaceText {
+    display: grid;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .workspaceText strong {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.1px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .workspaceText span {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .largeTitle {
+    color: var(--text);
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1.1px;
+    line-height: 1.2;
+  }
+
+  /* Search: the iOS field of the design. */
+  .search {
+    width: 100%;
+    height: 39px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #7676801f;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .searchInput {
+    font-size: 16px;
+  }
+
+  .kbd {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: grid;
+    gap: 22px;
+  }
+
+  /* Continue card. */
+  .phoneContinue {
+    position: relative;
+    overflow: hidden;
+    height: 230px;
+    border-radius: 28px;
+    background: #0a0a0a;
+    color: #fff;
+    box-shadow: 0 18px 40px #00000040;
+  }
+
+  .phoneContinue::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #0000 35%, #000000b3 100%);
+    pointer-events: none;
+  }
+
+  .phoneContinueImage,
+  .phoneContinueBlank {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .phoneContinueBlank {
+    display: grid;
+    place-items: center;
+    background: #1c1c1c;
+  }
+
+  .phoneContinueThumb {
+    width: 90px;
+    height: 118px;
+    opacity: 0.8;
+  }
+
+  .phoneContinueEmpty {
+    background: radial-gradient(120% 120% at 20% 0%, #3a3a3a, #0a0a0a);
+  }
+
+  .phoneTag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 1;
+    padding: 5px 10px;
+    border: 1px solid #ffffff4d;
+    border-radius: 999px;
+    background: #ffffff33;
+    backdrop-filter: blur(16px);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: -0.1px;
+  }
+
+  .phoneContinueBottom {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 18px;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .phoneContinueText {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .phoneContinueTitle {
+    overflow: hidden;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .phoneProgress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffffcc;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .phoneTrack {
+    flex: 1;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #ffffff40;
+  }
+
+  .phoneTrack span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #fff;
+  }
+
+  .phoneOpen {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: #0a0a0a;
+    cursor: pointer;
+  }
+
+  .phoneOpen:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  /* Recents. */
+  .recents {
+    display: grid;
+    gap: 22px;
+  }
+
+  .recentsHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .recentsHead h2 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .recentsHead a {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .recentRow {
+    display: flex;
+    gap: 12px;
+    margin: 0 -20px;
+    padding: 0 20px 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 20px;
+    scrollbar-width: none;
+  }
+
+  .recentRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .recent {
+    flex: none;
+    display: grid;
+    gap: 1px;
+    width: 128px;
+    scroll-snap-align: start;
+    color: var(--text);
+  }
+
+  .recentCover {
+    width: 128px;
+    height: 168px;
+    margin-bottom: 7px;
+    border-radius: 18px;
+    object-fit: cover;
+    box-shadow: 0 8px 20px #00000026;
+  }
+
+  .recentBlank {
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  .recentBlank .coverThumb {
+    width: 76px;
+    height: 100px;
+  }
+
+  .recentName {
+    overflow: hidden;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.1px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .recentDate {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* Tab bar. */
+  .tabBar {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto 1fr 1fr;
+    align-items: center;
+    gap: 8px;
+    height: 64px;
+    padding: 0 10px;
+    border: 1px solid var(--glass-stroke);
+    border-radius: 999px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(40px);
+    box-shadow: 0 16px 44px #00000024;
+  }
+
+  .tab {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: -0.1px;
+    cursor: pointer;
+  }
+
+  .tabActive {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .tab:focus-visible,
+  .tabNew:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+
+  .tabNew {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 8px 20px #00000040;
+    cursor: pointer;
+  }
+
+  .catalogGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .templateGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}

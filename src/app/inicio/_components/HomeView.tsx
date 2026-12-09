@@ -16,6 +16,7 @@ import { cx } from "@/lib/cx";
 import { CatalogCard, type CatalogCommand } from "./CatalogCard";
 import { ContinueCard } from "./ContinueCard";
 import { formatToday, plural } from "./format";
+import { PhoneContinue, PhoneHeader, PhoneRecents, PhoneTabBar } from "./PhoneHome";
 import { ProfileCard } from "./ProfileCard";
 import { Sidebar } from "./Sidebar";
 import { BlankTemplateCard, TemplateCard } from "./TemplateCard";
@@ -113,6 +114,7 @@ export function HomeView({ user, catalogs, templates }: Props) {
       <Sidebar user={user} catalogCount={catalogs.length} templateCount={templates.length} onCreate={create} creating={busy === "create"} />
 
       <main className={styles.main} id="inicio">
+        <PhoneHeader user={user} />
         <header className={styles.topBar}>
           <div className={styles.greeting}>
             <p className={styles.date} suppressHydrationWarning>{formatToday()}</p>
@@ -138,6 +140,13 @@ export function HomeView({ user, catalogs, templates }: Props) {
           <Alert tone="error" className={styles.error}>
             {error}
           </Alert>
+        )}
+
+        {!term && (
+          <div className={styles.phoneOnly}>
+            <PhoneContinue catalog={catalogs[0]} onCreate={create} creating={busy === "create"} />
+            <PhoneRecents catalogs={catalogs.slice(1, 9)} />
+          </div>
         )}
 
         <div className={styles.heroRow}>
@@ -206,6 +215,15 @@ export function HomeView({ user, catalogs, templates }: Props) {
           {term && !visibleTemplates.length && <p className={styles.sectionSub}>Ninguna plantilla coincide.</p>}
         </section>
       </main>
+
+      <PhoneTabBar
+        onCreate={create}
+        creating={busy === "create"}
+        onSearch={() => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          search.current?.focus({ preventScroll: true });
+        }}
+      />
 
       <Dialog
         open={dialog?.kind === "rename"}

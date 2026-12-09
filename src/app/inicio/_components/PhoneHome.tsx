@@ -1,0 +1,177 @@
+"use client";
+
+import { ArrowUpRight, BookOpen, House, LayoutTemplate, Loader2, Plus, Search } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Logo } from "@/components/brand/Logo";
+import { LayoutThumb } from "@/components/catalog/LayoutThumb";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import type { CatalogSummary } from "@/lib/catalog/repo";
+import { cx } from "@/lib/cx";
+import { formatShortDay, formatToday } from "./format";
+import type { HomeUser } from "./HomeView";
+import styles from "./home.module.css";
+
+// «Inicio · Compartido Phone» (ohebs) of the .pen. These pieces only show on a
+// phone (≤768px); the catalog and template sections below are shared with desktop.
+
+const cover = (catalog: CatalogSummary) => catalog.coverUrl || catalog.stats.images[0];
+
+/** Workspace header and large title. */
+export function PhoneHeader({ user }: { user: HomeUser }) {
+  return (
+    <div className={styles.phoneTop}>
+      <div className={styles.phoneHeader}>
+        <div className={styles.workspace}>
+          <Logo size="s" />
+          <span className={styles.workspaceText}>
+            <strong>Hola, {user.name.split(" ")[0]}</strong>
+            <span suppressHydrationWarning>{formatToday()}</span>
+          </span>
+        </div>
+        <ThemeToggle size={38} variant="glass" />
+      </div>
+      <p className={styles.largeTitle} aria-hidden="true">
+        Catálogos
+      </p>
+    </div>
+  );
+}
+
+/** «Continue Card»: the last edited catalog over its cover. */
+export function PhoneContinue({ catalog, onCreate, creating }: { catalog?: CatalogSummary; onCreate: () => void; creating: boolean }) {
+  if (!catalog) {
+    return (
+      <section className={cx(styles.phoneContinue, styles.phoneContinueEmpty)} aria-label="Empieza aquí">
+        <span className={styles.phoneTag}>Empieza aquí</span>
+        <div className={styles.phoneContinueBottom}>
+          <div className={styles.phoneContinueText}>
+            <h2 className={styles.phoneContinueTitle}>Crea tu primer catálogo</h2>
+          </div>
+          <button type="button" className={styles.phoneOpen} onClick={onCreate} aria-label="Nuevo catálogo" disabled={creating}>
+            {creating ? <Loader2 size={18} className={styles.spin} /> : <Plus size={18} />}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const image = cover(catalog);
+  const { filled, pages } = catalog.stats;
+  const percent = pages ? Math.round((filled / pages) * 100) : 0;
+
+  return (
+    <section className={styles.phoneContinue} aria-label="Continuar editando">
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Storage URLs from any project
+        <img src={image} alt="" className={styles.phoneContinueImage} />
+      ) : (
+        <span className={styles.phoneContinueBlank}>
+          <LayoutThumb layout={catalog.stats.layouts[0] ?? "single"} className={styles.phoneContinueThumb} />
+        </span>
+      )}
+      <span className={styles.phoneTag}>Continuar</span>
+      <div className={styles.phoneContinueBottom}>
+        <div className={styles.phoneContinueText}>
+          <h2 className={styles.phoneContinueTitle}>{catalog.title}</h2>
+          <div className={styles.phoneProgress}>
+            <span className={styles.phoneTrack} role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Páginas con imagen">
+              <span style={{ width: `${percent}%` }} />
+            </span>
+            <span>
+              {filled}/{pages}
+            </span>
+          </div>
+        </div>
+        <Link href={`/editor/${catalog.id}`} className={styles.phoneOpen} aria-label={`Abrir «${catalog.title}» en el editor`}>
+          <ArrowUpRight size={18} />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** «Recientes»: the next catalogs, side by side. */
+export function PhoneRecents({ catalogs }: { catalogs: CatalogSummary[] }) {
+  if (!catalogs.length) return null;
+  return (
+    <section className={styles.recents} aria-labelledby="recientes">
+      <div className={styles.recentsHead}>
+        <h2 id="recientes">Recientes</h2>
+        <a href="#catalogos">Ver todo</a>
+      </div>
+      <div className={styles.recentRow}>
+        {catalogs.map((catalog) => {
+          const image = cover(catalog);
+          return (
+            <Link key={catalog.id} href={`/editor/${catalog.id}`} className={styles.recent}>
+              {image ? (
+                // eslint-disable-next-line @next/next/no-img-element -- Storage URLs from any project
+                <img src={image} alt="" className={styles.recentCover} loading="lazy" />
+              ) : (
+                <span className={cx(styles.recentCover, styles.recentBlank)}>
+                  {catalog.stats.layouts.length ? <LayoutThumb layout={catalog.stats.layouts[0]} className={styles.coverThumb} /> : <BookOpen size={24} />}
+                </span>
+              )}
+              <span className={styles.recentName}>{catalog.title}</span>
+              <span className={styles.recentDate}>{formatShortDay(catalog.updatedAt)}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+type Tab = "inicio" | "catalogos" | "plantillas";
+
+/** «Tab Bar»: sections, new catalog in the middle and search. */
+export function PhoneTabBar({ onCreate, creating, onSearch }: { onCreate: () => void; creating: boolean; onSearch: () => void }) {
+  const active = useActiveSection();
+  const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: "inicio", label: "Inicio", icon: <House size={21} /> },
+    { id: "catalogos", label: "Catálogos", icon: <BookOpen size={21} /> },
+    { id: "plantillas", label: "Plantillas", icon: <LayoutTemplate size={21} /> },
+  ];
+  const tab = (t: (typeof tabs)[number]) => (
+    <a key={t.id} href={`#${t.id}`} className={cx(styles.tab, active === t.id && styles.tabActive)} aria-current={active === t.id ? "location" : undefined}>
+      {t.icon}
+      <span>{t.label}</span>
+    </a>
+  );
+
+  return (
+    <nav className={styles.tabBar} aria-label="Navegación">
+      {tab(tabs[0])}
+      {tab(tabs[1])}
+      <button type="button" className={styles.tabNew} onClick={onCreate} disabled={creating} aria-label="Nuevo catálogo">
+        {creating ? <Loader2 size={22} className={styles.spin} /> : <Plus size={22} />}
+      </button>
+      {tab(tabs[2])}
+      <button type="button" className={styles.tab} onClick={onSearch}>
+        <Search size={21} />
+        <span>Buscar</span>
+      </button>
+    </nav>
+  );
+}
+
+/** The section under the top third of the screen, for the active tab. */
+function useActiveSection(): Tab {
+  const [active, setActive] = useState<Tab>("inicio");
+  useEffect(() => {
+    const update = () => {
+      const line = window.innerHeight / 3;
+      let current: Tab = "inicio";
+      for (const id of ["catalogos", "plantillas"] as const) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < line) current = id;
+      }
+      setActive(current);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return active;
+}
