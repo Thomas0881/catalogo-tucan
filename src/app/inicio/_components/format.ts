@@ -10,7 +10,7 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 export const formatDay = (iso: string) => day.format(new Date(iso)).replace(/\./g, "");
 
 /** "18 sep" */
-export const formatShortDay = (iso: string) => shortDay.format(new Date(iso)).replace(/./g, "");
+export const formatShortDay = (iso: string) => shortDay.format(new Date(iso)).replace(/\./g, "");
 
 /** "Martes, 14 de octubre" */
 export const formatToday = (date = new Date()) => capitalize(today.format(date));

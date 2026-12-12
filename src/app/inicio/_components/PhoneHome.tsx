@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, BookOpen, Eye, House, LayoutTemplate, Loader2, LogOut, Moon, Plus, Search, Sun } from "lucide-react";
+import { ArrowUpRight, BookOpen, Eye, House, LayoutTemplate, Loader2, LogOut, Moon, Plus, Search, Share2, Sun, UserRound, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
 import { BrandMark } from "@/components/brand/BrandMark";
@@ -22,8 +23,9 @@ import { SectionLink, type HomeSection } from "./sections";
 const cover = (catalog: CatalogSummary) => catalog.coverUrl || catalog.stats.images[0];
 
 /** App header (brand and account menu) and large title. */
-export function PhoneHeader({ user }: { user: HomeUser }) {
+export function PhoneHeader({ user, title = "Catálogos" }: { user: HomeUser; title?: string }) {
   const { theme, toggle } = useTheme();
+  const router = useRouter();
   return (
     <div className={styles.phoneTop}>
       <div className={styles.phoneHeader}>
@@ -42,6 +44,9 @@ export function PhoneHeader({ user }: { user: HomeUser }) {
             </span>
           }
           items={[
+            { label: "Mi perfil", icon: <UserRound size={15} />, onSelect: () => router.push("/perfil") },
+            { label: "Compartidos conmigo", icon: <Share2 size={15} />, onSelect: () => router.push("/inicio?ver=compartidos") },
+            { label: "Comunidad", icon: <Users size={15} />, onSelect: () => router.push("/comunidad") },
             {
               label: theme === "dark" ? "Tema claro" : "Tema oscuro",
               icon: theme === "dark" ? <Sun size={15} /> : <Moon size={15} />,
@@ -58,7 +63,7 @@ export function PhoneHeader({ user }: { user: HomeUser }) {
         />
       </div>
       <p className={styles.largeTitle} aria-hidden="true">
-        Catálogos
+        {title}
       </p>
     </div>
   );
@@ -155,7 +160,7 @@ export function PhoneRecents({ catalogs, onPick }: { catalogs: CatalogSummary[];
 }
 
 /** «Tab Bar»: sections, new catalog in the middle and search. */
-export function PhoneTabBar({ active, onCreate, creating, onSearch }: { active: HomeSection; onCreate: () => void; creating: boolean; onSearch: () => void }) {
+export function PhoneTabBar({ active, onCreate, creating, onSearch }: { active: HomeSection | null; onCreate: () => void; creating: boolean; onSearch: () => void }) {
   const tabs: { id: HomeSection; label: string; icon: React.ReactNode }[] = [
     { id: "inicio", label: "Inicio", icon: <House size={21} /> },
     { id: "catalogos", label: "Catálogos", icon: <BookOpen size={21} /> },

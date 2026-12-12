@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Eye, Globe, GlobeLock, Hand, Home, Layers, LayoutGrid, Moon, PenLine, Redo2, Sun, Trash2 } from "lucide-react";
+import { Download, Eye, Globe, GlobeLock, Hand, Home, Layers, LayoutGrid, Moon, PenLine, Redo2, Sun, Trash2, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LiquidBackground } from "@/components/backgrounds/LiquidBackground";
@@ -8,6 +8,7 @@ import { useSlides } from "@/components/catalog/useSlides";
 import { useTheme } from "@/components/theme/ThemeToggle";
 import { Alert } from "@/components/ui/Alert";
 import type { MenuItem } from "@/components/ui/Menu";
+import type { CatalogRole, Participant, Person } from "@/lib/catalog/members";
 import { publishCatalogAction, unpublishCatalogAction } from "@/lib/catalog/actions";
 import { compressImage } from "@/lib/catalog/compress";
 import * as edit from "@/lib/catalog/edit";
@@ -22,8 +23,11 @@ import { EditorDialogs, type DialogState } from "./EditorDialogs";
 import { Filmstrip } from "./Filmstrip";
 import { HotspotStudio, type StudioTarget } from "./HotspotStudio";
 import { LayoutPanel } from "./LayoutPanel";
+import { ShareDialog } from "./ShareDialog";
+import { useCatalogChannel } from "./useCatalogChannel";
 import { useEditorState } from "./useEditorState";
 import styles from "./editor.module.css";
+import share from "./share.module.css";
 
 export interface Selection {
   pageId?: string;
@@ -36,9 +40,31 @@ type UploadTarget = { blockId: string; productId?: string };
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && Boolean(target.closest("input, textarea, select, [contenteditable]"));
 
-export function EditorView({ catalog }: { catalog: Catalog }) {
+type Props = {
+  catalog: Catalog;
+  /** owner or editor (viewers never get here). */
+  role: CatalogRole;
+  me: Person;
+  participants: Participant[];
+};
+
+export function EditorView({ catalog, role, me, participants: initialParticipants }: Props) {
   const router = useRouter();
-  const state = useEditorState(catalog.id, catalog.data);
+  const owner = role === "owner";
+  // Each save is announced to the others in the editor (see useCatalogChannel).
+  const announce = useRef<(version: number) => void>(() => {});
+  const state = useEditorState(catalog.id, catalog.data, { version: catalog.dataVersion, onSaved: (version) => announce.current(version) });
+  const [participants, setParticipants] = useState(initialParticipants);
+  const [sharing, setSharing] = useState(false);
+  const [remoteName, setRemoteName] = useState<string | null>(null);
+  const { syncRemote } = state;
+  // Their name goes in the conflict banner only when their save caused it.
+  const channel = useCatalogChannel(state.db, catalog.id, me, (message) => {
+    void syncRemote(message.version).then((outcome) => setRemoteName(outcome === "conflict" ? message.name : null));
+  });
+  useEffect(() => {
+    announce.current = channel.announceSaved;
+  }, [channel.announceSaved]);
   const { data, update } = state;
   const view = useSlides(catalog.id, data);
   const [selection, setSelection] = useState<Selection>({});
@@ -161,7 +187,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (studio || downloading) return; // the studio and the download dialog handle their own keys
+      if (studio || downloading || sharing) return; // the studio and the dialogs handle their own keys
       if (event.defaultPrevented) return; // already handled (e.g. a slot border moved with the arrows)
       const mod = event.metaKey || event.ctrlKey;
       const key = event.key.toLowerCase();
@@ -198,7 +224,7 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [block, dialog, downloading, leave, panel, state, studio, update, view]);
+  }, [block, dialog, downloading, leave, panel, sharing, state, studio, update, view]);
 
   // ── Catalog-level actions ──
 
@@ -230,10 +256,16 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
       icon: <Eye size={15} />,
       onSelect: () => void leave(readerHref({ id: catalog.id, published: meta.published, slug: meta.slug })),
     },
-    meta.published && meta.slug
-      ? { label: "Despublicar", icon: <GlobeLock size={15} />, onSelect: () => void togglePublished() }
-      : { label: "Publicar", icon: <Globe size={15} />, onSelect: () => void togglePublished() },
-    { label: "Borrar…", icon: <Trash2 size={15} />, onSelect: () => setDialog({ kind: "delete" }), tone: "danger", separated: true },
+    // Only the owner publishes and deletes (also enforced by RLS).
+    ...(owner
+      ? [
+          meta.published && meta.slug
+            ? { label: "Despublicar", icon: <GlobeLock size={15} />, onSelect: () => void togglePublished() }
+            : { label: "Publicar", icon: <Globe size={15} />, onSelect: () => void togglePublished() },
+          { label: "Borrar…", icon: <Trash2 size={15} />, onSelect: () => setDialog({ kind: "delete" }), tone: "danger" as const, separated: true },
+        ]
+      : []),
+    { label: "Compartir…", icon: <Users size={15} />, onSelect: () => setSharing(true), separated: !owner },
     { label: "Volver a Inicio", icon: <Home size={15} />, onSelect: () => void leave(), separated: true },
   ];
 
@@ -260,7 +292,22 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
         moreItems={moreItems}
         panelOpen={panel !== null}
         onTogglePanel={() => setPanel((open) => (open ? null : "layout"))}
+        online={channel.online}
+        sharedWith={participants.filter((p) => p.role !== "owner").length}
+        onShare={() => setSharing(true)}
       />
+
+      {state.status === "conflict" && (
+        <div className={share.conflict} role="alert">
+          <span>{remoteName ? `${remoteName} guardó cambios mientras editabas.` : "Otra persona guardó cambios mientras editabas."}</span>
+          <button type="button" className={share.primary} onClick={() => void state.reload().then((ok) => (ok ? setRemoteName(null) : setError("No se pudo recargar.")))}>
+            Ver sus cambios
+          </button>
+          <button type="button" onClick={() => void state.overwrite().then(() => setRemoteName(null))} title="Reemplaza lo guardado por tu versión">
+            Guardar la mía
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className={styles.toast}>
@@ -393,6 +440,21 @@ export function EditorView({ catalog }: { catalog: Catalog }) {
         />
       )}
 
+      <ShareDialog
+        open={sharing}
+        onClose={() => setSharing(false)}
+        db={state.db}
+        catalogId={catalog.id}
+        title={meta.title}
+        role={role}
+        participants={participants}
+        onParticipants={setParticipants}
+        onLeft={() => {
+          setSharing(false);
+          router.push("/inicio?ver=compartidos");
+          router.refresh();
+        }}
+      />
       {downloading && <DownloadDialog title={meta.title} accent={catalog.accent} data={data} onClose={() => setDownloading(false)} />}
 
       <EditorDialogs

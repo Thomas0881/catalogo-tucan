@@ -5,6 +5,7 @@
 // so screens can show the message.
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import * as members from "./members";
 import * as repo from "./repo";
 
 export type Result<T = undefined> = { ok: true; value: T } | { ok: false; error: string };
@@ -41,3 +42,16 @@ export const saveAsTemplateAction = async (id: string, category: string | null, 
 export const publishCatalogAction = async (id: string) => run((db) => repo.publishCatalog(db, id));
 
 export const unpublishCatalogAction = async (id: string) => run((db) => repo.unpublishCatalog(db, id));
+
+// ── Sharing (catalog_members) ──
+
+export const addMemberAction = async (catalogId: string, userId: string, role: members.MemberRole) =>
+  run((db) => members.addMember(db, catalogId, userId, role).then(() => members.listParticipants(db, catalogId)));
+
+export const setMemberRoleAction = async (catalogId: string, userId: string, role: members.MemberRole) =>
+  run((db) => members.setMemberRole(db, catalogId, userId, role).then(() => members.listParticipants(db, catalogId)));
+
+export const removeMemberAction = async (catalogId: string, userId: string) =>
+  run((db) => members.removeMember(db, catalogId, userId).then(() => members.listParticipants(db, catalogId)));
+
+export const leaveCatalogAction = async (catalogId: string) => run((db) => members.leaveCatalog(db, catalogId));

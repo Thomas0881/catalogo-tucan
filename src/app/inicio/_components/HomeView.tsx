@@ -13,6 +13,7 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { TextField } from "@/components/ui/TextField";
 import * as actions from "@/lib/catalog/actions";
 import { readerHref } from "@/lib/catalog/render";
+import type { SharedCatalog } from "@/lib/catalog/members";
 import type { CatalogSummary } from "@/lib/catalog/repo";
 import { cx } from "@/lib/cx";
 import { CatalogCard, type CatalogCommand } from "./CatalogCard";
@@ -20,6 +21,7 @@ import { ContinueCard } from "./ContinueCard";
 import { formatToday, plural } from "./format";
 import { PhoneContinue, PhoneHeader, PhoneRecents, PhoneTabBar } from "./PhoneHome";
 import { ProfileCard } from "./ProfileCard";
+import { SharedCatalogCard } from "./SharedCatalogCard";
 import { Sidebar } from "./Sidebar";
 import { BlankTemplateCard, TemplateCard } from "./TemplateCard";
 import styles from "./home.module.css";
@@ -30,12 +32,14 @@ export type HomeUser = {
   name: string;
   email: string;
   avatarUrl: string | null;
+  username: string;
 };
 
 type Props = {
   user: HomeUser;
   catalogs: CatalogSummary[];
   templates: CatalogSummary[];
+  shared: SharedCatalog[];
 };
 type DialogState = {
   kind: "rename" | "delete" | "template";
@@ -51,7 +55,7 @@ const shortcutLabel = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K"
 
 const matches = (catalog: CatalogSummary, query: string) => catalog.title.toLocaleLowerCase("es").includes(query) || (catalog.templateCategory ?? "").toLocaleLowerCase("es").includes(query);
 
-export function HomeView({ user, catalogs, templates }: Props) {
+export function HomeView({ user, catalogs, templates, shared }: Props) {
   const router = useRouter();
   const section = useHomeSection();
   const home = section === "inicio";
@@ -82,6 +86,7 @@ export function HomeView({ user, catalogs, templates }: Props) {
   const term = query.trim().toLocaleLowerCase("es");
   const foundCatalogs = term ? catalogs.filter((c) => matches(c, term)) : catalogs;
   const visibleCatalogs = section !== "inicio" || term ? foundCatalogs : foundCatalogs.slice(0, PREVIEW_COUNT);
+  const foundShared = term ? shared.filter((c) => c.title.toLocaleLowerCase("es").includes(term) || c.owner.name.toLocaleLowerCase("es").includes(term)) : shared;
 
   const categories = useMemo(
     () =>
@@ -132,7 +137,7 @@ export function HomeView({ user, catalogs, templates }: Props) {
   return (
     <div className={styles.screen}>
       <LiquidBackground veil={0.55} />
-      <Sidebar user={user} catalogCount={catalogs.length} templateCount={templates.length} onCreate={create} creating={busy === "create"} section={section} />
+      <Sidebar user={user} catalogCount={catalogs.length} templateCount={templates.length} sharedCount={shared.length} onCreate={create} creating={busy === "create"} section={section} />
 
       <main className={styles.main} id="inicio">
         <PhoneHeader user={user} />
@@ -179,7 +184,36 @@ export function HomeView({ user, catalogs, templates }: Props) {
           </div>
         )}
 
-        {section !== "plantillas" && (
+        {section === "compartidos" && (
+          <section aria-labelledby="compartidos" className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <h2 id="compartidos" className={styles.sectionTitle}>
+                  Compartidos conmigo
+                </h2>
+                <p className={styles.sectionSub}>
+                  {term
+                    ? `${plural(foundShared.length, "resultado", "resultados")} para «${query.trim()}»`
+                    : `${plural(shared.length, "catálogo", "catálogos")} donde participas · ordenados por última edición`}
+                </p>
+              </div>
+            </div>
+            {foundShared.length ? (
+              <div className={view === "grid" ? styles.catalogGrid : styles.catalogList}>
+                {foundShared.map((catalog) => (
+                  <SharedCatalogCard key={catalog.id} catalog={catalog} view={view} onLeave={(c) => run(c.id, () => actions.leaveCatalogAction(c.id))} />
+                ))}
+              </div>
+            ) : (
+              <GlassPanel strength="panel" radius={24} className={styles.empty}>
+                <p className={styles.emptyTitle}>{term ? "Ningún catálogo compartido coincide" : "Nadie te compartió catálogos todavía"}</p>
+                <p className={styles.emptyText}>{term ? "Prueba con otro nombre." : "Cuando alguien te invite a editar o ver un catálogo, aparecerá aquí."}</p>
+              </GlassPanel>
+            )}
+          </section>
+        )}
+
+        {section !== "plantillas" && section !== "compartidos" && (
           <section aria-labelledby="catalogos" className={styles.section}>
             <div className={styles.sectionHeader}>
               <div>
@@ -234,7 +268,7 @@ export function HomeView({ user, catalogs, templates }: Props) {
           </section>
         )}
 
-        {section !== "catalogos" && (
+        {section !== "catalogos" && section !== "compartidos" && (
           <section aria-labelledby="plantillas" className={styles.section}>
             <div className={styles.sectionHeader}>
               <div>
