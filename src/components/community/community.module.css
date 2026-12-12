@@ -1,0 +1,1138 @@
+/* Comunidad, Perfil público and Mi perfil (pen.dev). */
+
+.glass {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-stroke);
+  backdrop-filter: blur(40px);
+  box-shadow: 0 12px 36px #0000001a;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ── Top bar (Comunidad) ── */
+.topBar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+.title {
+  margin-top: 2px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.searchForm {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search {
+  width: 420px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: text;
+}
+
+.search:focus-within {
+  border-color: var(--accent);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/1.25 var(--font-ui);
+  letter-spacing: -0.1px;
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: var(--muted);
+}
+
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+.kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--muted);
+  font: 600 11px/1.2 var(--font-ui);
+}
+
+/* ── Search results popover ── */
+.results {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 420px;
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 22px;
+  box-shadow: 0 18px 48px #00000029;
+}
+
+.resultsHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.resultsTitle {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  color: var(--text);
+}
+
+.result[aria-selected="true"],
+.result:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.resultText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.resultName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+}
+
+.resultName mark {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+
+.resultMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.resultsFoot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  font: 600 12px/1.25 var(--font-ui);
+  cursor: pointer;
+}
+
+.resultsFoot:hover,
+.resultsFoot[aria-selected="true"] {
+  background: var(--soft);
+}
+
+.resultsEmpty {
+  padding: 12px 10px 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ── Stats row ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 20px;
+}
+
+.statIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--soft);
+}
+
+.statValue {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.statLabel {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+/* ── Section header with chips ── */
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.sectionSub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--text);
+  font: 500 12.5px/1.25 var(--font-ui);
+  letter-spacing: -0.1px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.chip:hover {
+  background: var(--surface);
+}
+
+.chipActive,
+.chipActive:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.chip:focus-visible,
+.tab:focus-visible,
+.cardLink:focus-visible,
+.backButton:focus-visible,
+.result:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chips .sortTrigger {
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  color: var(--text);
+}
+
+.chips .sortTrigger[aria-expanded="true"] {
+  background: var(--surface);
+}
+
+.sortIcon {
+  color: var(--muted);
+}
+
+/* ── Creator cards ── */
+.creatorGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 16px;
+}
+
+.creatorCard {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 24px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.creatorCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 16px 44px #00000026;
+}
+
+.creatorIdentity {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.creatorName,
+.creatorHandle {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.creatorName {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.creatorHandle {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+.pill {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+}
+
+.pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill svg {
+  flex: none;
+}
+
+.creatorStats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.miniStat {
+  display: grid;
+  justify-items: center;
+  min-width: 56px;
+}
+
+.miniValue {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.miniLabel {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+.divider {
+  width: 1px;
+  height: 26px;
+  background: var(--border);
+}
+
+.cardActions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* The «Ver perfil» link covers the card; the follow button sits above it. */
+.cardLink {
+  flex: 1;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 12.5px/1.25 var(--font-ui);
+  letter-spacing: -0.1px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cardLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.creatorCard:hover .cardLink {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.followIcon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.followIcon:hover {
+  background: var(--soft);
+}
+
+.followIcon[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.followIcon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.followIcon:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 24px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.emptyTitle {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.emptyText {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ── Breadcrumb bar (perfiles) ── */
+.crumbBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.crumbTrail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.crumbTrail > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  color: var(--text);
+  font: 600 12.5px/1.25 var(--font-ui);
+  letter-spacing: -0.1px;
+}
+
+.crumbActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Profile hero ── */
+.hero {
+  display: flex;
+  gap: 24px;
+  padding: 24px;
+  border-radius: 28px;
+}
+
+.heroAvatar {
+  flex: none;
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.profileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.9px;
+  line-height: 1.2;
+}
+
+.badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.role {
+  margin-top: -6px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+.profileChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profileChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--soft);
+  color: var(--muted);
+  font: 500 12px/1.25 var(--font-ui);
+  letter-spacing: -0.1px;
+}
+
+.profileChip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileChip svg {
+  flex: none;
+}
+
+.chipStrong {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+button.profileChip,
+a.profileChip {
+  cursor: pointer;
+}
+
+button.profileChip:hover,
+a.profileChip:hover {
+  color: var(--text);
+}
+
+.bio {
+  max-width: 640px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+  white-space: pre-line;
+}
+
+.side {
+  flex: none;
+  width: 320px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.profileStats {
+  display: flex;
+  align-items: center;
+  padding: 14px 8px;
+  border-radius: 18px;
+  background: var(--soft);
+}
+
+.profileStat {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+
+.profileStatValue {
+  order: -1;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.profileStatLabel {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+.heroActions {
+  display: flex;
+  gap: 8px;
+}
+
+.heroActions > * {
+  flex: 1;
+}
+
+/* ── Completion banner (Mi perfil) ── */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  border-radius: 22px;
+}
+
+.bannerIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--soft);
+}
+
+.bannerText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.bannerTitle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.bannerSub {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+.progress {
+  flex: none;
+  width: 160px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+/* ── Tabs bar ── */
+.tabsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.tab {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12.5px/1.25 var(--font-ui);
+  letter-spacing: -0.1px;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tabActive,
+.tabActive:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.tabsTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.groupTitle {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.groupTitle small {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.group {
+  display: grid;
+  gap: 16px;
+}
+
+/* ── Catalog cards (perfiles) ── */
+.catalogGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 16px;
+}
+
+.catalogCard {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 24px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.catalogCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 44px #00000024;
+}
+
+.cover {
+  position: relative;
+  height: 210px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.coverImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverEmpty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+}
+
+.coverThumb {
+  width: 96px;
+  height: 125px;
+  box-shadow: 0 6px 14px #00000026;
+}
+
+.badgeTop,
+.badgeBottom {
+  position: absolute;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ffffffcc;
+  backdrop-filter: blur(12px);
+  color: #0a0a0a;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+.badgeTop {
+  top: 10px;
+}
+
+.badgeBottom {
+  bottom: 10px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-draft);
+}
+
+.dotLive {
+  background: #0a0a0a;
+}
+
+.catalogInfo {
+  display: grid;
+  gap: 3px;
+  padding: 0 6px 4px;
+}
+
+.catalogName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.catalogMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+.catalogCard .cardLink {
+  position: static;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.catalogCard:hover .cardLink {
+  background: none;
+  color: inherit;
+}
+
+/* ── About tab ── */
+.about {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 24px;
+}
+
+.aboutRow {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 13px;
+}
+
+.aboutRow dt {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.aboutRow dd {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.aboutRow a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── Edit profile dialog ── */
+/* Many fields: the form scrolls inside the dialog on short screens. */
+.form {
+  display: grid;
+  gap: 12px;
+  max-height: min(56dvh, 560px);
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.formRow {
+  display: grid;
+  gap: 12px;
+}
+
+.textarea {
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+.textarea textarea {
+  min-height: 84px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  color: var(--text);
+  font: 400 13px/1.45 var(--font-ui);
+  resize: vertical;
+}
+
+.textarea textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1180px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero {
+    flex-wrap: wrap;
+  }
+
+  .side {
+    width: 100%;
+  }
+}
+
+@media (max-width: 960px) {
+  .topBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchForm,
+  .search,
+  .results {
+    width: 100%;
+  }
+
+  .search {
+    flex: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .kbd {
+    display: none;
+  }
+
+  .hero {
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .nameRow,
+  .profileChips {
+    justify-content: center;
+  }
+
+  .bio {
+    margin: 0 auto;
+  }
+
+  .banner {
+    flex-wrap: wrap;
+  }
+
+  .progress {
+    display: none;
+  }
+
+  .catalogGrid,
+  .creatorGrid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .cover {
+    height: 170px;
+  }
+
+  .aboutRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+@media (max-width: 768px) {
+  .heading {
+    display: none;
+  }
+
+  .crumbBar {
+    flex-wrap: wrap;
+  }
+}

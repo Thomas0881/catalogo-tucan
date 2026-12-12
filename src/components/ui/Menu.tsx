@@ -23,10 +23,12 @@ type Props = {
   className?: string;
   /** Non-interactive content above the items (e.g. who is signed in). */
   header?: ReactNode;
+  /** Replaces the round icon look of the trigger (e.g. a chip with text). */
+  triggerClassName?: string;
 };
 
 // Glass popover menu with keyboard support (arrows, Home/End, Escape).
-export function Menu({ label, trigger, items, align = "end", className, header }: Props) {
+export function Menu({ label, trigger, items, align = "end", className, header, triggerClassName }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -63,7 +65,7 @@ export function Menu({ label, trigger, items, align = "end", className, header }
       <button
         ref={button}
         type="button"
-        className={styles.trigger}
+        className={cx(styles.trigger, triggerClassName)}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
