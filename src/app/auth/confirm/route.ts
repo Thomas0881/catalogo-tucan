@@ -13,14 +13,24 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const next = safeNext(searchParams.get("next"));
 
+  // An OAuth provider (Google) sends `error` instead of a code when the user
+  // cancels or the provider fails.
+  const oauthError = searchParams.get("error");
+
   const supabase = await createClient();
   let ok = false;
-  if (code) ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
-  else if (tokenHash && type) ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) console.error("[auth] exchange", error.code, error.message);
+    ok = !error;
+  } else if (tokenHash && type) ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
+  else if (oauthError && oauthError !== "access_denied") {
+    console.error("[auth] oauth", oauthError, searchParams.get("error_description"));
+  }
 
   const url = request.nextUrl.clone();
   url.search = "";
   url.pathname = ok ? next : "/login";
-  if (!ok) url.searchParams.set("error", "enlace");
+  if (!ok) url.searchParams.set("error", oauthError === "access_denied" ? "cancelado" : oauthError ? "oauth" : "enlace");
   return NextResponse.redirect(url);
 }
