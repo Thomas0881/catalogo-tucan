@@ -37,7 +37,7 @@ interface Props {
   onShowPage?: (pageId: string) => void;
 }
 
-const STATUS_TEXT: Record<SaveStatus, string> = { saved: "Guardado", saving: "Guardando…", error: "Sin guardar" };
+const STATUS_TEXT: Record<SaveStatus, string> = { saved: "Guardado", saving: "Guardando…", error: "Sin guardar", conflict: "Sin guardar · Conflicto" };
 
 const DRAG_THRESHOLD = 6;
 

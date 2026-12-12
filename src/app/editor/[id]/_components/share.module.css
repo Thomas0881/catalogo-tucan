@@ -1,0 +1,254 @@
+/* «Compartir» dialog and the collaboration bits of the editbar. */
+.body {
+  display: grid;
+  gap: 14px;
+  text-align: left;
+}
+
+.invite {
+  display: grid;
+  gap: 8px;
+}
+
+.inviteRow {
+  display: flex;
+  gap: 8px;
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  color: var(--muted);
+}
+
+.search:focus-within {
+  border-color: var(--accent);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/1.25 var(--font-ui);
+  outline: none;
+}
+
+/* The field shows focus on its border (.search:focus-within). */
+.search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.select {
+  flex: none;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: 500 12.5px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+.select:focus-visible,
+.add:focus-visible,
+.remove:focus-visible,
+.leave:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.results,
+.list {
+  display: grid;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.results {
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 12px;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.who strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.who span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role,
+.note {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.note {
+  padding: 6px 8px;
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 12px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--soft);
+  color: var(--danger);
+}
+
+.add:disabled,
+.remove:disabled,
+.leave:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.leave {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--danger);
+  font: 600 12.5px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+.leave:hover {
+  background: var(--danger-bg);
+}
+
+/* ── Editbar: people in the editor and «Compartir» ── */
+.people {
+  display: flex;
+  align-items: center;
+}
+
+.people > * + * {
+  margin-left: -8px;
+}
+
+.people .face {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--soft);
+  box-shadow: 0 0 0 2px var(--surface);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* ── Conflict banner ── */
+.conflict {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 40;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 10px 10px 16px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-stroke);
+  backdrop-filter: blur(40px);
+  box-shadow: 0 12px 36px #00000026;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.conflict button {
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 12px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+.conflict button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (max-width: 768px) {
+  .conflict {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 20px;
+    top: auto;
+    bottom: 96px;
+  }
+}

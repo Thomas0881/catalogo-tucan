@@ -44,13 +44,17 @@ export interface CatalogSummary {
   createdAt: string;
   updatedAt: string;
   stats: CatalogStats;
+  /** Goes up each time `data` changes (trigger), for edit conflicts. */
+  dataVersion: number;
+  /** Who saved last. */
+  updatedBy: string | null;
 }
 
 export interface Catalog extends CatalogSummary {
   data: CatalogData;
 }
 
-export type RepoErrorCode = "not_found" | "invalid" | "storage" | "db";
+export type RepoErrorCode = "not_found" | "invalid" | "storage" | "db" | "conflict";
 
 export class RepoError extends Error {
   readonly code: RepoErrorCode;
@@ -63,9 +67,9 @@ export class RepoError extends Error {
 }
 
 const SUMMARY_COLUMNS =
-  "id, owner_id, title, accent, cover_url, is_template, template_category, published, slug, created_at, updated_at, stats";
+  "id, owner_id, title, accent, cover_url, is_template, template_category, published, slug, created_at, updated_at, stats, data_version, updated_by";
 
-function toStats(value: Json): CatalogStats {
+export function toStats(value: Json): CatalogStats {
   const raw = (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, unknown>;
   const count = (n: unknown) => (typeof n === "number" ? n : 0);
   const strings = (list: unknown) => (Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : []);
@@ -78,7 +82,7 @@ function toStats(value: Json): CatalogStats {
   };
 }
 
-function toSummary(row: Omit<Row, "data">): CatalogSummary {
+function toSummary(row: Omit<Row, "data" | "published_at">): CatalogSummary {
   return {
     id: row.id,
     ownerId: row.owner_id,
@@ -92,6 +96,8 @@ function toSummary(row: Omit<Row, "data">): CatalogSummary {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     stats: toStats(row.stats),
+    dataVersion: row.data_version,
+    updatedBy: row.updated_by,
   };
 }
 
@@ -104,12 +110,21 @@ function fail(error: { message: string } | null, what: string): never {
 
 // ── Reading ──
 
-/** The user's catalogs (templates excluded), most recently edited first. */
+/** The id of the signed-in user (null without a session). */
+export async function currentUserId(db: Db): Promise<string | null> {
+  const { data } = await db.auth.getClaims();
+  return typeof data?.claims.sub === "string" ? data.claims.sub : null;
+}
+
+/** The user's own catalogs (templates and shared ones excluded), most recently edited first. */
 export async function listCatalogs(db: Db): Promise<CatalogSummary[]> {
+  const me = await currentUserId(db);
+  if (!me) return [];
   const { data, error } = await db
     .from("catalogs")
     .select(SUMMARY_COLUMNS)
     .eq("is_template", false)
+    .eq("owner_id", me)
     .order("updated_at", { ascending: false });
   if (error) fail(error, "No se pudieron listar los catálogos");
   return data.map(toSummary);
@@ -166,11 +181,24 @@ export async function createCatalog(db: Db, input: CatalogInput = {}): Promise<C
   return toCatalog(data);
 }
 
-/** Saves the fields given; `data` is normalized first. Used by autosave. */
-export async function updateCatalog(db: Db, id: string, input: CatalogInput): Promise<CatalogSummary> {
-  const { data, error } = await db.from("catalogs").update(toColumns(input)).eq("id", id).select(SUMMARY_COLUMNS).maybeSingle();
+/**
+ * Saves the fields given; `data` is normalized first. Used by autosave. With
+ * `expectedVersion` it only saves if nobody else saved the content since that
+ * version, and throws a "conflict" RepoError otherwise.
+ */
+export async function updateCatalog(db: Db, id: string, input: CatalogInput, expectedVersion?: number): Promise<CatalogSummary> {
+  let query = db.from("catalogs").update(toColumns(input)).eq("id", id);
+  if (expectedVersion !== undefined) query = query.eq("data_version", expectedVersion);
+  const { data, error } = await query.select(SUMMARY_COLUMNS).maybeSingle();
+  if (error?.code === "42501") throw new RepoError("invalid", "No tienes permiso para cambiar este catálogo.");
   if (error) fail(error, "No se pudo guardar el catálogo");
-  if (!data) throw new RepoError("not_found", "El catálogo no existe o no tienes acceso.");
+  if (!data) {
+    if (expectedVersion !== undefined) {
+      const { data: row } = await db.from("catalogs").select("id").eq("id", id).maybeSingle();
+      if (row) throw new RepoError("conflict", "Otra persona guardó cambios en este catálogo.");
+    }
+    throw new RepoError("not_found", "El catálogo no existe o no tienes acceso.");
+  }
   return toSummary(data);
 }
 
