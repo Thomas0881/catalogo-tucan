@@ -1,0 +1,22 @@
+/* Frosted-glass surfaces from the pen.dev design. Shared by GlassPanel, Pill and FloatingCard. */
+.soft {
+  background: var(--glass);
+  border: 1px solid var(--glass-stroke);
+  backdrop-filter: blur(30px);
+  box-shadow: 0 16px 40px #0000001f;
+}
+
+.strong {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-stroke);
+  backdrop-filter: blur(50px);
+  box-shadow: 0 30px 80px #00000038;
+}
+
+/* App panels (Inicio, Editor): sidebar, cards, search. */
+.panel {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-stroke);
+  backdrop-filter: blur(40px);
+  box-shadow: 0 12px 36px #0000001a;
+}

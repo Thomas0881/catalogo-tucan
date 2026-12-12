@@ -1,0 +1,133 @@
+/* Login · Escritorio / Registro · Escritorio (pen.dev, 1440×900). */
+.shell {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.frame {
+  position: relative;
+  max-width: 1440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 560px) 1fr 420px;
+  align-items: center;
+  padding: 48px 120px 72px 96px;
+}
+
+.cardColumn {
+  grid-column: 3;
+  position: relative;
+  z-index: 1;
+}
+
+.floats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.legal {
+  position: absolute;
+  left: 96px;
+  bottom: 34px;
+  display: flex;
+  gap: 16px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+/* Hero */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.heroTitle {
+  font-family: var(--font-brand);
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -2.6px;
+  color: var(--text);
+}
+
+.heroSub {
+  max-width: 460px;
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: -0.1px;
+  color: var(--text);
+  opacity: 0.75;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Card */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px 32px;
+}
+
+@media (max-width: 1180px) {
+  .floats {
+    display: none;
+  }
+
+  .frame {
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 48px;
+    padding: 48px 56px 72px;
+  }
+
+  .cardColumn {
+    grid-column: 2;
+  }
+
+  .legal {
+    left: 56px;
+  }
+
+  .heroTitle {
+    font-size: 52px;
+    letter-spacing: -2px;
+  }
+}
+
+@media (max-width: 860px) {
+  .frame {
+    grid-template-columns: minmax(0, 420px);
+    justify-content: center;
+    padding: 24px 16px 64px;
+  }
+
+  .hero {
+    display: none;
+  }
+
+  .cardColumn {
+    grid-column: 1;
+  }
+
+  .legal {
+    left: 0;
+    right: 0;
+    justify-content: center;
+    bottom: 24px;
+  }
+
+  .card {
+    padding: 24px 20px;
+  }
+}

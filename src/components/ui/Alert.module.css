@@ -1,0 +1,18 @@
+.alert {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.1px;
+}
+
+.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.success {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border: 1px solid var(--border);
+}

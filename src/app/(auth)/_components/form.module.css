@@ -1,0 +1,62 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.heading {
+  display: grid;
+  gap: 6px;
+}
+
+.title {
+  font-family: var(--font-ui);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.9px;
+  color: var(--text);
+}
+
+.subtitle {
+  font-size: 13.5px;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
+
+.fields {
+  display: grid;
+  gap: 12px;
+}
+
+.extras {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.end {
+  justify-content: flex-end;
+}
+
+.link {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: var(--text);
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--muted);
+}
